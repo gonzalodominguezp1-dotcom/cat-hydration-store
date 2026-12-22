@@ -1,7 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import type { SeedProduct } from "./seed-types";
-import { ASTURTECH_PRODUCTS, PRAUVERDE_PRODUCTS } from "./seed-stores";
+import { ASTURTECH_CATALOG, ASTURTECH_PRODUCTS, PRAUVERDE_PRODUCTS } from "./seed-stores";
 
 const db = new PrismaClient();
 
@@ -87,6 +87,7 @@ const NOVALY_PRODUCTS: Omit<SeedProduct, "storeKey">[] = [
 const PRODUCTS: SeedProduct[] = [
   ...NOVALY_PRODUCTS.map((p) => ({ ...p, storeKey: "novaly" })),
   ...ASTURTECH_PRODUCTS,
+  ...ASTURTECH_CATALOG,
   ...PRAUVERDE_PRODUCTS,
 ];
 
@@ -97,23 +98,45 @@ async function main() {
     update: {},
   });
 
+  // Second simulated supplier, to exercise "cheapest offer wins, the other is backup".
+  const supplierB = await db.supplier.upsert({
+    where: { code: "sim-b" },
+    create: { code: "sim-b", name: "Proveedor simulado B", adapterKey: "mock", isSimulated: true },
+    update: {},
+  });
+  const suppliersByCode: Record<string, string> = { sim: supplier.id, "sim-b": supplierB.id };
+
   // Previous niche (cat fountains): keep rows for order history but hide them.
   await db.product.updateMany({ where: { slug: { in: ["fuente-acero-2-5-l", "filtros-recambio", "cepillo-limpieza-bomba"] } }, data: { active: false } });
 
   for (const p of PRODUCTS) {
     const product = await db.product.upsert({
       where: { slug: p.slug },
-      update: {},
-      create: { slug: p.slug, storeKey: p.storeKey, name: p.name, subtitle: p.subtitle, description: p.description, safetyInformation: p.safetyInformation },
+      update: { category: p.category ?? null, ...(p.active === false ? { active: false } : {}) },
+      create: { slug: p.slug, storeKey: p.storeKey, category: p.category, active: p.active ?? true, name: p.name, subtitle: p.subtitle, description: p.description, safetyInformation: p.safetyInformation },
     });
-    await db.variant.upsert({ where: { sku: p.variant.sku }, update: {}, create: { ...p.variant, productId: product.id, stock: 0, supplierId: supplier.id } });
-    await db.landing.upsert({ where: { key: p.slug }, update: {}, create: { key: p.slug, storeKey: p.storeKey, productId: product.id, ...p.landing } });
+    const variant = await db.variant.upsert({ where: { sku: p.variant.sku }, update: {}, create: { ...p.variant, productId: product.id, stock: 0, supplierId: supplier.id } });
+    const offers = [
+      { supplierCode: "sim", supplierSku: p.variant.supplierSku, costCents: p.variant.supplierCostCents, shippingCents: p.variant.supplierShippingCents },
+      ...(p.backupOffers ?? []),
+    ];
+    for (const o of offers) {
+      const supplierId = suppliersByCode[o.supplierCode];
+      await db.supplierOffer.upsert({
+        where: { variantId_supplierId: { variantId: variant.id, supplierId } },
+        update: {},
+        create: { variantId: variant.id, supplierId, supplierSku: o.supplierSku, costCents: o.costCents, shippingCents: o.shippingCents },
+      });
+    }
+    if (p.landing) {
+      await db.landing.upsert({ where: { key: p.slug }, update: {}, create: { key: p.slug, storeKey: p.storeKey, productId: product.id, ...p.landing } });
+    }
   }
 
   // First product of each store is its featured product until a trend review says otherwise.
   for (const storeKey of [...new Set(PRODUCTS.map((p) => p.storeKey))]) {
     if (!(await db.landing.findFirst({ where: { storeKey, active: true } }))) {
-      const first = PRODUCTS.find((p) => p.storeKey === storeKey)!;
+      const first = PRODUCTS.find((p) => p.storeKey === storeKey && p.landing && p.active !== false)!;
       await db.landing.update({ where: { key: first.slug }, data: { active: true, activatedAt: new Date() } });
     }
   }

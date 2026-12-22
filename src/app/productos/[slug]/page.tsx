@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/add-to-cart";
 import { getProductBySlug } from "@/server/catalog/queries";
@@ -25,6 +26,9 @@ export default async function ProductPage({ params }: Props) {
   const product = await getProductBySlug((await params).slug, site.key);
   if (!product) notFound();
 
+  const category = site.categories.find((c) => c.slug === product.category);
+  const service = site.localService && product.category && site.localService.categories.includes(product.category) ? site.localService : null;
+
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -42,7 +46,13 @@ export default async function ProductPage({ params }: Props) {
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 grid gap-10 sm:grid-cols-2">
+    <div className="mx-auto max-w-5xl px-4 py-10">
+      {category && (
+        <p className="mb-6 text-sm text-muted">
+          <Link href="/productos" className="hover:underline">Catálogo</Link> / <Link href={`/productos?categoria=${category.slug}`} className="hover:underline">{category.name}</Link>
+        </p>
+      )}
+    <div className="grid gap-10 sm:grid-cols-2">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <div className="aspect-square rounded-2xl bg-accent-soft grid place-items-center text-sm text-muted p-6 text-center">
         Fotografías reales pendientes de recibir muestras.
@@ -60,6 +70,20 @@ export default async function ProductPage({ params }: Props) {
             }))}
           />
         </div>
+        {service && (
+          <section className="mt-6 rounded-xl bg-accent-soft p-5 text-sm">
+            <h2 className="font-medium">{service.title}</h2>
+            <p className="mt-2 text-muted leading-relaxed">{service.text}</p>
+            <a
+              href={`https://wa.me/${service.whatsapp}?text=${encodeURIComponent(`Hola, me interesa ${product.name} con instalación. Vivo en: `)}`}
+              className="mt-3 inline-block rounded-full bg-accent text-white px-4 py-2 font-medium"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Pedir precio con instalación
+            </a>
+          </section>
+        )}
         <div className="mt-8 text-sm leading-relaxed whitespace-pre-line">{product.description}</div>
 
         <section className="mt-8 rounded-xl border border-border bg-white p-5 text-sm">
@@ -73,6 +97,7 @@ export default async function ProductPage({ params }: Props) {
           </dl>
         </section>
       </div>
+    </div>
     </div>
   );
 }

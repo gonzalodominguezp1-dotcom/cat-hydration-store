@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db } from "@/server/db";
 
 export async function resetDb() {
-  await db.$executeRawUnsafe(`TRUNCATE "OrderStatusEvent","OrderItem","Payment","Refund","Shipment","SupplierOrder","Order","PriceChange","Variant","Product","Supplier","Job","WebhookEvent","Incident","Landing","TrendReviewEntry","TrendReview","TrendCandidate" CASCADE`);
+  await db.$executeRawUnsafe(`TRUNCATE "OrderStatusEvent","OrderItem","Payment","Refund","Shipment","SupplierOrder","Order","PriceChange","Variant","Product","Supplier","Job","WebhookEvent","Incident","Landing","SupplierOffer","TrendReviewEntry","TrendReview","TrendCandidate" CASCADE`);
 }
 
 export async function seedCatalog() {
@@ -15,6 +15,9 @@ export async function seedCatalog() {
       productId: product.id, sku: "FT-1", name: "2,5 l", priceGrossCents: 3990, stock: 50,
       supplierId: supplier.id, supplierSku: "SIM-FOUNTAIN-25", supplierCostCents: 1300, supplierShippingCents: 600,
     },
+  });
+  await db.supplierOffer.create({
+    data: { variantId: fountain.id, supplierId: supplier.id, supplierSku: "SIM-FOUNTAIN-25", costCents: 1300, shippingCents: 600, stock: 50 },
   });
   return { supplier, product, fountain };
 }

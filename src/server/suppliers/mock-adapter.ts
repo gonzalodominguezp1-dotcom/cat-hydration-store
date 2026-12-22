@@ -36,6 +36,20 @@ export class MockSupplierAdapter implements SupplierAdapter {
     { supplierSku: "SIM-FROST-FLEECE", name: "[SIMULADO] Manta antiheladas 2 x 10 m", costCents: 550, shippingCents: 350, stock: 300 },
     { supplierSku: "SIM-GLOVES-2", name: "[SIMULADO] Guantes de jardín impermeables x2", costCents: 550, shippingCents: 300, stock: 300 },
     { supplierSku: "SIM-DRIP-KIT", name: "[SIMULADO] Kit de riego por goteo 30 m", costCents: 1800, shippingCents: 550, stock: 100 },
+    // AsturTech IT catalogue (estimated costs).
+    { supplierSku: "SIM-AT-KIT-PLC-WIFI", name: "[SIMULADO] Kit PLC con Wi-Fi", costCents: 2400, shippingCents: 450, stock: 100 },
+    { supplierSku: "SIM-AT-ADAPTADOR-WIFI-USB-DOBLE-BANDA", name: "[SIMULADO] Adaptador Wi-Fi USB", costCents: 600, shippingCents: 300, stock: 100 },
+    { supplierSku: "SIM-AT-TECLADO-RATON-INALAMBRICOS", name: "[SIMULADO] Teclado y ratón inalámbricos", costCents: 1000, shippingCents: 450, stock: 100 },
+    { supplierSku: "SIM-AT-RATON-VERTICAL-ERGONOMICO", name: "[SIMULADO] Ratón vertical", costCents: 700, shippingCents: 300, stock: 100 },
+    { supplierSku: "SIM-AT-WEBCAM-FULL-HD", name: "[SIMULADO] Webcam Full HD", costCents: 1100, shippingCents: 400, stock: 100 },
+    { supplierSku: "SIM-AT-CARGADOR-USB-C-65W", name: "[SIMULADO] Cargador USB-C 65 W", costCents: 1200, shippingCents: 300, stock: 100 },
+    { supplierSku: "SIM-AT-CAJA-EXTERNA-M2-NVME", name: "[SIMULADO] Caja externa M.2", costCents: 900, shippingCents: 300, stock: 100 },
+    { supplierSku: "SIM-AT-CAJA-EXTERNA-25-SATA", name: "[SIMULADO] Caja externa 2,5\"", costCents: 300, shippingCents: 300, stock: 100 },
+    { supplierSku: "SIM-AT-ENCHUFE-INTELIGENTE-WIFI-X2", name: "[SIMULADO] Enchufes inteligentes x2", costCents: 800, shippingCents: 300, stock: 100 },
+    { supplierSku: "SIM-AT-KIT-LIMPIEZA-PANTALLA-TECLADO", name: "[SIMULADO] Kit de limpieza", costCents: 250, shippingCents: 250, stock: 100 },
+    // "Proveedor simulado B": second source for some products (backup / cheaper).
+    { supplierSku: "SIMB-MESH-WIFI-2", name: "[SIMULADO B] Kit Wi-Fi mesh 2 nodos", costCents: 4350, shippingCents: 450, stock: 40 },
+    { supplierSku: "SIMB-HUB-USBC-7", name: "[SIMULADO B] Hub USB-C 7 en 1", costCents: 1050, shippingCents: 350, stock: 60 },
   ];
 
   /** Test hooks to simulate supplier behaviour. */

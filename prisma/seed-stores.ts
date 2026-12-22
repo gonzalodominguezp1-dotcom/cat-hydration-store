@@ -14,21 +14,23 @@ const PROVISIONAL = "Ficha provisional: medidas, materiales y certificados se pu
 export const ASTURTECH_PRODUCTS: SeedProduct[] = [
   {
     storeKey: "asturtech",
+    category: "redes-wifi",
     slug: "kit-wifi-mesh-2-nodos",
     name: "Kit Wi-Fi mesh de 2 nodos",
     subtitle: "Wi-Fi en toda la casa, también en la planta de arriba y el fondo del pasillo",
     description: `Dos aparatos que crean una sola red Wi-Fi para toda la casa: el móvil pasa de uno a otro sin cortes. Sustituye a los repetidores que te obligan a cambiar de red.\n\nPara casas de dos plantas, pisos largos o paredes gruesas de piedra.\n\n${PROVISIONAL}`,
     safetyInformation: "Aparato eléctrico: usar solo con su adaptador, en interior y lejos del agua. (Texto provisional: sustituir por las advertencias del fabricante.)",
     variant: { sku: "AT-MESH-2", name: "Pack 2 nodos", priceGrossCents: 8990, supplierSku: "SIM-MESH-WIFI-2", supplierCostCents: 4200, supplierShippingCents: 550 },
+    backupOffers: [{ supplierCode: "sim-b", supplierSku: "SIMB-MESH-WIFI-2", costCents: 4350, shippingCents: 450 }],
     landing: {
       eyebrow: "Lo que más instalamos en casas de Asturias",
       headline: "Wi-Fi que llega a todas las habitaciones, sin repetidores que se cortan.",
-      subheadline: "Un kit mesh de dos nodos crea una sola red para toda la casa. Si vives en Villaviciosa, Gijón o alrededores, te lo dejamos instalado.",
+      subheadline: "Un kit mesh de dos nodos crea una sola red para toda la casa. En Villaviciosa, Gijón y alrededores te lo dejamos instalado y probado habitación por habitación, con precio cerrado.",
       ctaLabel: "Ver el kit Wi-Fi",
       benefits: [
         { title: "Una sola red", text: "El móvil y el portátil se conectan solos al nodo más cercano. Nada de \"MiWifi_EXT\"." },
         { title: "Para paredes de piedra", text: "Pensado para casas de dos plantas y muros gruesos, donde el router de la operadora no llega." },
-        { title: "Instalación opcional", text: "Te lo configuramos en casa con nuestra tarifa de servicio técnico, o te guiamos por teléfono." },
+        { title: "Kit + instalación", text: "Lo que una tienda grande no te da: vamos a casa, colocamos los nodos donde rinden y comprobamos la señal en cada habitación." },
       ],
       faq: [
         { q: "¿Sirve con mi operadora?", a: "Sí, funciona con cualquier fibra o router: se conecta por cable al router que ya tienes." },
@@ -41,6 +43,9 @@ export const ASTURTECH_PRODUCTS: SeedProduct[] = [
   },
   {
     storeKey: "asturtech",
+    category: "almacenamiento",
+    // Retired 2026-12-22: memory prices make 94,90 € unviable (market > 200 €). Kept for order history.
+    active: false,
     slug: "ssd-externo-1tb",
     name: "Disco SSD externo de 1 TB",
     subtitle: "Para la copia de seguridad de fotos y documentos",
@@ -63,11 +68,13 @@ export const ASTURTECH_PRODUCTS: SeedProduct[] = [
   },
   {
     storeKey: "asturtech",
+    category: "portatil",
     slug: "hub-usb-c-7-en-1",
     name: "Hub USB-C 7 en 1",
     subtitle: "HDMI, USB, lector de tarjetas y carga para portátiles con pocos puertos",
     description: `Conecta monitor, ratón, teclado, pendrive y tarjeta de la cámara a un portátil que solo tiene USB-C.\n\n${PROVISIONAL}`,
     variant: { sku: "AT-HUB-7", name: "Unidad", priceGrossCents: 3490, supplierSku: "SIM-HUB-USBC-7", supplierCostCents: 1200, supplierShippingCents: 350 },
+    backupOffers: [{ supplierCode: "sim-b", supplierSku: "SIMB-HUB-USBC-7", costCents: 1050, shippingCents: 350 }],
     landing: {
       eyebrow: "Para el portátil del trabajo",
       headline: "Todos los puertos que le faltan a tu portátil, en un solo adaptador.",
@@ -85,6 +92,7 @@ export const ASTURTECH_PRODUCTS: SeedProduct[] = [
   },
   {
     storeKey: "asturtech",
+    category: "hogar-airbnb",
     slug: "caja-llaves-codigo",
     name: "Caja de llaves con código",
     subtitle: "Para pisos turísticos y casas rurales: entrada autónoma sin quedar con el huésped",
@@ -107,6 +115,7 @@ export const ASTURTECH_PRODUCTS: SeedProduct[] = [
   },
   {
     storeKey: "asturtech",
+    category: "portatil",
     slug: "soporte-elevador-portatil",
     name: "Soporte elevador para portátil",
     subtitle: "La pantalla a la altura de los ojos para teletrabajar sin dolor de cuello",
@@ -127,6 +136,53 @@ export const ASTURTECH_PRODUCTS: SeedProduct[] = [
       seoDescription: "Soporte plegable y regulable para portátil. Recomendado por AsturTech para teletrabajar.",
     },
   },
+];
+
+/** Rest of the IT catalogue: white-label / unbranded models (branded ones leave no margin, see supplier report). */
+const at = (
+  category: string,
+  slug: string,
+  name: string,
+  subtitle: string,
+  body: string,
+  priceGrossCents: number,
+  supplierCostCents: number,
+  supplierShippingCents: number,
+  safetyInformation?: string,
+): SeedProduct => ({
+  storeKey: "asturtech",
+  category,
+  slug,
+  name,
+  subtitle,
+  description: `${body}\n\n${PROVISIONAL}`,
+  safetyInformation,
+  variant: { sku: `AT-${slug.toUpperCase()}`.slice(0, 40), name: "Unidad", priceGrossCents, supplierSku: `SIM-AT-${slug.toUpperCase()}`.slice(0, 60), supplierCostCents, supplierShippingCents },
+});
+
+const ELECTRIC = "Aparato eléctrico: usar en interior, con su alimentación original y lejos del agua. (Texto provisional: sustituir por las advertencias del fabricante.)";
+
+export const ASTURTECH_CATALOG: SeedProduct[] = [
+  at("redes-wifi", "kit-plc-wifi", "Kit PLC con Wi-Fi", "Internet por el enchufe hasta la habitación donde el Wi-Fi no llega",
+    "Dos adaptadores que llevan la conexión por la instalación eléctrica. Útil en casas con muros gruesos o varias plantas, cuando no se puede pasar cable.", 4990, 2400, 450, ELECTRIC),
+  at("redes-wifi", "adaptador-wifi-usb-doble-banda", "Adaptador Wi-Fi USB de doble banda", "Para ordenadores de sobremesa sin Wi-Fi o con una antena vieja",
+    "Se conecta a un USB y añade Wi-Fi de 2,4 y 5 GHz. Te decimos si tu ordenador necesita driver.", 2290, 600, 300),
+  at("perifericos", "teclado-raton-inalambricos", "Teclado y ratón inalámbricos", "Conjunto silencioso con un solo receptor USB",
+    "Teclado en español con ñ y ratón a juego. Pilas incluidas (pendiente de confirmar).", 2990, 1000, 450),
+  at("perifericos", "raton-vertical-ergonomico", "Ratón vertical ergonómico", "La mano en posición natural para quien pasa muchas horas con el ordenador",
+    "Ratón inalámbrico vertical. Cuesta un par de días acostumbrarse; después, no vuelves al normal.", 2490, 700, 300),
+  at("perifericos", "webcam-full-hd", "Webcam Full HD con micrófono", "Para videollamadas de trabajo y clases",
+    "Cámara 1080p con micrófono y clip para monitor o portátil. Funciona sin instalar nada en Windows y Mac.", 3490, 1100, 400),
+  at("portatil", "cargador-usb-c-65w", "Cargador USB-C de 65 W", "Carga portátil, tablet y móvil con un solo cargador pequeño",
+    "Cargador compacto con USB-C Power Delivery. Te confirmamos si vale para tu portátil antes de comprar.", 3490, 1200, 300, ELECTRIC),
+  at("almacenamiento", "caja-externa-m2-nvme", "Caja externa para SSD M.2", "Convierte el SSD que sobró de una ampliación en un disco externo rápido",
+    "Caja de aluminio USB-C para unidades M.2 NVMe/SATA, sin herramientas. Si no sabes qué disco tienes, te lo miramos.", 2990, 900, 300),
+  at("almacenamiento", "caja-externa-25-sata", "Caja externa para disco de 2,5\"", "Reaprovecha el disco de un portátil viejo para copias de seguridad",
+    "Caja USB 3.0 para discos y SSD SATA de 2,5\".", 1890, 300, 300),
+  at("hogar-airbnb", "enchufe-inteligente-wifi-x2", "Enchufes inteligentes Wi-Fi (2 uds.)", "Enciende y apaga calefactores o luces desde el móvil, también en casas de alquiler",
+    "Enchufes con app y programación horaria. Útiles para dejar la calefacción encendida antes de que llegue el huésped.", 2490, 800, 300, ELECTRIC),
+  at("mantenimiento", "kit-limpieza-pantalla-teclado", "Kit de limpieza para pantalla y teclado", "Spray, paño de microfibra y cepillo para portátil, móvil y monitor",
+    "Lo que usamos en el taller para dejar los equipos como nuevos. No usar alcohol en pantallas sin antes probar en una esquina.", 1690, 250, 250),
 ];
 
 export const PRAUVERDE_PRODUCTS: SeedProduct[] = [

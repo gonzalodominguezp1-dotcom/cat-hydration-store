@@ -79,3 +79,23 @@ test("Prau Verde store shows its own catalogue and completes a purchase", async 
   await page.getByRole("button", { name: "Simular pago correcto" }).click();
   await expect(page.getByRole("heading", { name: "Pago confirmado" })).toBeVisible();
 });
+
+test("AsturTech store browses by category and offers installation on network products", async ({ page, baseURL }) => {
+  const url = new URL(baseURL ?? "http://localhost:3000");
+  url.hostname = "asturtech.localhost";
+  const at = url.origin;
+
+  await page.goto(`${at}/`);
+  await expect(page.getByRole("heading", { name: "Compra por sección" })).toBeVisible();
+  await page.goto(`${at}/productos?categoria=perifericos`);
+  await expect(page.getByRole("heading", { level: 1, name: "Teclados, ratones y webcams" })).toBeVisible();
+  await expect(page.getByText("Ratón vertical ergonómico")).toBeVisible();
+  await expect(page.getByText("Kit Wi-Fi mesh")).toHaveCount(0);
+  // Retired product is gone.
+  expect((await page.goto(`${at}/productos/ssd-externo-1tb`))?.status()).toBe(404);
+
+  await page.goto(`${at}/productos/kit-wifi-mesh-2-nodos`);
+  await expect(page.getByRole("link", { name: "Pedir precio con instalación" })).toHaveAttribute("href", /wa\.me\/34667271021/);
+  await page.goto(`${at}/productos/raton-vertical-ergonomico`);
+  await expect(page.getByRole("link", { name: "Pedir precio con instalación" })).toHaveCount(0);
+});

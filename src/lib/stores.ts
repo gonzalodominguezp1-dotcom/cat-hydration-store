@@ -10,6 +10,18 @@
 export const STORE_KEYS = ["novaly", "asturtech", "prauverde"] as const;
 export type StoreKey = (typeof STORE_KEYS)[number];
 
+export type StoreCategory = { slug: string; name: string; description: string };
+
+/** A local service offered next to some products (e.g. installation at home). */
+export type LocalService = {
+  title: string;
+  text: string;
+  /** Category slugs whose product pages show the offer. */
+  categories: string[];
+  /** WhatsApp number in international format without "+" (e.g. 34600000000). */
+  whatsapp: string;
+};
+
 export type StoreConfig = {
   key: StoreKey;
   name: string;
@@ -30,6 +42,9 @@ export type StoreConfig = {
   /** Short reasons to trust this store (home page). */
   promises: { title: string; text: string }[];
   catalogIntro: string;
+  /** Catalogue sections, in display order. Empty = flat catalogue. */
+  categories: StoreCategory[];
+  localService?: LocalService;
   theme: { background: string; foreground: string; muted: string; accent: string; accentSoft: string; border: string };
   seller: { legalName: string; taxId: string; address: string };
 };
@@ -57,6 +72,7 @@ export const STORES: Record<StoreKey, StoreConfig> = {
     legalObject: "Este sitio ofrece la venta a distancia de productos de consumo a consumidores.",
     promises: [],
     catalogIntro: "Pocos productos, revisados cada semana según la demanda.",
+    categories: [],
     theme: { background: "#fbfaf7", foreground: "#1f2421", muted: "#5f6b66", accent: "#1f6f78", accentSoft: "#e3f0f0", border: "#e4e1da" },
     seller: SELLER_PENDING,
   },
@@ -64,9 +80,9 @@ export const STORES: Record<StoreKey, StoreConfig> = {
     key: "asturtech",
     name: "AsturTech",
     label: "Tienda",
-    tagline: "Accesorios que usamos y recomendamos en el servicio técnico",
+    tagline: "Informática para casa y negocio, elegida por tu servicio técnico",
     description:
-      "La tienda de AsturTech (Villaviciosa, Asturias): accesorios de informática, Wi-Fi y copias de seguridad elegidos por quien te arregla el ordenador. Precio final con IVA y 14 días para devolver.",
+      "La tienda de informática de AsturTech (Villaviciosa, Asturias): Wi-Fi, periféricos, almacenamiento y accesorios elegidos por quien te arregla el ordenador, con instalación opcional en Asturias. Precio final con IVA y 14 días para devolver.",
     url: envUrl("STORE_URL_ASTURTECH", "https://tienda.asturtechinformatica.es"),
     hosts: ["tienda.asturtechinformatica.es"],
     parentSite: { name: "asturtechinformatica.es", url: "https://asturtechinformatica.es" },
@@ -78,7 +94,21 @@ export const STORES: Record<StoreKey, StoreConfig> = {
       { title: "Te ayudamos a instalarlo", text: "Si vives en Villaviciosa, Gijón o alrededores, podemos instalarlo con nuestra tarifa de servicio técnico." },
       { title: "Sin tecnicismos", text: "Te explicamos para qué sirve cada cosa y si te hace falta. Si dudas, llámanos antes de comprar." },
     ],
-    catalogIntro: "Pocos productos, probados y explicados sin tecnicismos.",
+    catalogIntro: "Informática para casa, teletrabajo y pequeños negocios. Pocos modelos por sección, elegidos por relación calidad-precio y explicados sin tecnicismos.",
+    categories: [
+      { slug: "redes-wifi", name: "Redes y Wi-Fi", description: "Wi-Fi en toda la casa, PLC y cableado." },
+      { slug: "perifericos", name: "Teclados, ratones y webcams", description: "Para trabajar cómodo en casa o en la oficina." },
+      { slug: "portatil", name: "Accesorios para portátil", description: "Hubs, cargadores y soportes." },
+      { slug: "almacenamiento", name: "Almacenamiento y copias", description: "Cajas externas para reaprovechar discos y hacer copias de seguridad." },
+      { slug: "hogar-airbnb", name: "Hogar conectado y Airbnb", description: "Para casas, pisos turísticos y casas rurales." },
+      { slug: "mantenimiento", name: "Limpieza y mantenimiento", description: "Para que el equipo dure más." },
+    ],
+    localService: {
+      title: "¿Te lo dejamos instalado?",
+      text: "En Villaviciosa, Gijón y alrededores vamos a casa o a tu negocio y lo dejamos funcionando. Escríbenos por WhatsApp y te damos precio cerrado antes de comprar.",
+      categories: ["redes-wifi", "hogar-airbnb", "almacenamiento"],
+      whatsapp: "34667271021",
+    },
     theme: { background: "#f6f9fd", foreground: "#14213d", muted: "#55627a", accent: "#1d5fd1", accentSoft: "#e4eefb", border: "#dde5f0" },
     seller: SELLER_PENDING,
   },
@@ -101,6 +131,7 @@ export const STORES: Record<StoreKey, StoreConfig> = {
       { title: "Para el clima de aquí", text: "Elegimos pensando en el norte: humedad, hierba que crece todo el año y setos que no paran." },
     ],
     catalogIntro: "Herramientas y material de jardín, elegidos según la temporada.",
+    categories: [],
     theme: { background: "#f8f7f2", foreground: "#1d2a20", muted: "#5b6a5e", accent: "#2f5d3a", accentSoft: "#e4ede2", border: "#e1e4da" },
     seller: SELLER_PENDING,
   },

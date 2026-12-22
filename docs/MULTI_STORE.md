@@ -41,3 +41,30 @@ principal.
 - Confirmar los emails `tienda@asturtechinformatica.es` y `tienda@prauverde.es` (no comprobados).
 - Los productos iniciales son una **propuesta** por encaje con cada web y temporada; costes
   estimados. La primera revisión semanal de cada tienda debe confirmarlos con fuentes con fecha.
+
+## AsturTech como tienda de informática (22/12/2026)
+
+- **Secciones** (`categories` en `src/lib/stores.ts`, campo `Product.category`): Redes y Wi-Fi,
+  Teclados/ratones/webcams, Accesorios para portátil, Almacenamiento y copias, Hogar conectado y
+  Airbnb, Limpieza y mantenimiento. El catálogo se filtra con `/productos?categoria=<slug>`.
+- **Instalación**: las fichas de Redes, Hogar y Almacenamiento muestran «¿Te lo dejamos
+  instalado?» con un enlace a WhatsApp para pedir precio cerrado (`localService`). El precio de la
+  instalación lo decide Gonzalo; cuando lo fije se puede vender como opción en el carrito.
+- **Fuera del catálogo**: portátiles, componentes, discos y memoria (márgenes mínimos y precios de
+  memoria al alza). El SSD de 1 TB queda retirado (`active: false`) y se conserva para el historial.
+- Catálogo inicial: 14 productos de marca blanca con **costes simulados**. El coste real de un
+  kit mesh de marca (TP-Link Deco) deja margen ≈ 0 a 89,90 €: el margen está en la instalación.
+
+## Varios proveedores por producto
+
+- `SupplierOffer`: cada variante puede tener ofertas de varios proveedores (mismo producto, se
+  cruzan por EAN, campo `Variant.ean`).
+- Al sincronizar, la variante apunta a la oferta **más barata con stock** (coste + envío del
+  proveedor) y su stock es la suma de todas. Las demás quedan de reserva.
+- Al enviar un pedido, cada línea va al proveedor más barato con stock suficiente; la elección se
+  guarda en `OrderItem.supplierId`, así un reintento nunca cambia de proveedor ni duplica pedidos.
+- Panel → Productos y proveedores: por proveedor, qué se le compra («Sí, más barato») y qué es
+  reserva.
+- Para un proveedor real (Infortisa, Megasur, Globomatik, DMI...) hay que escribir su adaptador en
+  `src/server/suppliers/` y cargar sus ofertas. Pedidos reales siguen bloqueados con
+  `ALLOW_REAL_SUPPLIER_ORDERS=false`.

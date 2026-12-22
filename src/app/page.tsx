@@ -94,7 +94,25 @@ export default async function Home() {
         </section>
       )}
 
-      {others.length > 0 && (
+      {site.categories.length > 0 && (
+        <section className="mt-14">
+          <h2 className="text-xl font-semibold">Compra por sección</h2>
+          <div className="mt-4 grid gap-3 grid-cols-2 sm:grid-cols-3">
+            {site.categories.map((c) => {
+              const count = products.filter((p) => p.category === c.slug).length;
+              return (
+                <Link key={c.slug} href={`/productos?categoria=${c.slug}`} className="rounded-xl border border-border bg-white p-4 hover:border-accent">
+                  <p className="font-medium">{c.name}</p>
+                  <p className="mt-1 text-xs text-muted">{c.description}</p>
+                  <p className="mt-2 text-xs text-accent">{count} {count === 1 ? "producto" : "productos"}</p>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {others.length > 0 && site.categories.length === 0 && (
         <section className="mt-14">
           <h2 className="text-xl font-semibold">{site.parentSite ? "Más productos que recomendamos" : "También está funcionando"}</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
