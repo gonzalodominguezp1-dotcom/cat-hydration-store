@@ -10,6 +10,7 @@ import { refundOrder } from "@/server/payments/refund-service";
 import { monthlyModelInputSchema } from "@/lib/finance/monthly-model";
 import { enqueueJob } from "@/server/jobs/queue";
 import { transitionOrder } from "@/server/orders/transition";
+import { activateLanding } from "@/server/storefront/landing";
 
 export async function loginAction(_: unknown, form: FormData) {
   const ok = await login(String(form.get("email") ?? ""), String(form.get("password") ?? ""));
@@ -76,4 +77,61 @@ export async function resolveIncidentAction(form: FormData) {
   await requireAdmin();
   await db.incident.update({ where: { id: z.string().parse(form.get("id")) }, data: { resolvedAt: new Date() } });
   revalidatePath("/admin");
+}
+
+export async function activateLandingAction(form: FormData) {
+  await requireAdmin();
+  await activateLanding(z.string().parse(form.get("landingId")));
+  revalidatePath("/");
+  revalidatePath("/admin/escaparate");
+  revalidatePath("/admin/tendencias");
+}
+
+const landingFormSchema = z.object({
+  id: z.string(),
+  eyebrow: z.string().trim().min(1).max(120),
+  headline: z.string().trim().min(1).max(200),
+  subheadline: z.string().trim().min(1).max(400),
+  ctaLabel: z.string().trim().min(1).max(40),
+  seoTitle: z.string().trim().min(1).max(70),
+  seoDescription: z.string().trim().min(1).max(170),
+  benefits: z.string(),
+  faq: z.string(),
+});
+
+/** Lines "Título | Texto" → [{title,text}]; same format for FAQ ("Pregunta | Respuesta"). */
+function parsePairs(text: string) {
+  return text
+    .split("\n")
+    .map((l) => l.split("|").map((s) => s.trim()))
+    .filter((p) => p.length >= 2 && p[0] && p[1])
+    .map((p) => [p[0], p.slice(1).join(" | ")] as const);
+}
+
+export async function saveLandingAction(form: FormData) {
+  await requireAdmin();
+  const d = landingFormSchema.parse(Object.fromEntries(form));
+  await db.landing.update({
+    where: { id: d.id },
+    data: {
+      eyebrow: d.eyebrow,
+      headline: d.headline,
+      subheadline: d.subheadline,
+      ctaLabel: d.ctaLabel,
+      seoTitle: d.seoTitle,
+      seoDescription: d.seoDescription,
+      benefits: parsePairs(d.benefits).map(([title, text]) => ({ title, text })),
+      faq: parsePairs(d.faq).map(([q, a]) => ({ q, a })),
+    },
+  });
+  revalidatePath("/");
+  revalidatePath("/admin/escaparate");
+}
+
+export async function setTrendStatusAction(form: FormData) {
+  await requireAdmin();
+  const id = z.string().parse(form.get("candidateId"));
+  const status = z.enum(["APPROVED", "REJECTED", "PROPOSED"]).parse(form.get("status"));
+  await db.trendCandidate.update({ where: { id }, data: { status } });
+  revalidatePath("/admin/tendencias");
 }

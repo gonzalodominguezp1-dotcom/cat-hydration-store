@@ -3,7 +3,7 @@ import { formatEur, FREE_SHIPPING_FROM_CENTS, SHIPPING_FEE_CENTS } from "@/serve
 
 export const metadata: Metadata = {
   title: "Preguntas frecuentes",
-  description: "Envíos, devoluciones, garantía, limpieza y recambios de las fuentes para gatos.",
+  description: "Envíos, devoluciones, garantía y pagos.",
   alternates: { canonical: "/faq" },
 };
 
@@ -11,8 +11,7 @@ const faqs = [
   { q: "¿Cuánto cuesta el envío?", a: `${formatEur(SHIPPING_FEE_CENTS)} a España peninsular. Gratis a partir de ${formatEur(FREE_SHIPPING_FROM_CENTS)}. El plazo exacto se confirmará cuando cerremos el acuerdo con el almacén; no lo anunciamos hasta poder cumplirlo.` },
   { q: "¿Puedo devolver el producto?", a: "Sí. Tienes 14 días naturales desde la entrega para desistir sin dar explicaciones. Consulta los pasos en Devoluciones y garantía." },
   { q: "¿Qué garantía tiene?", a: "La garantía legal de conformidad de 3 años para productos nuevos vendidos a consumidores en España." },
-  { q: "¿Cada cuánto se cambia el filtro?", a: "Los fabricantes suelen recomendar cada 2–4 semanas, según la dureza del agua y cuántos gatos beban. Sigue siempre las instrucciones de tu modelo." },
-  { q: "¿Una fuente hace que mi gato beba más?", a: "Muchos dueños lo observan, pero cada gato es distinto y no prometemos resultados de salud. Si te preocupa la hidratación de tu gato, consulta con tu veterinario." },
+  { q: "¿Por qué cambiáis de producto destacado?", a: "Revisamos cada semana qué productos tienen más demanda y solo destacamos los que podemos enviar desde almacenes en la UE con un margen sostenible. Si compraste un producto que ya no destacamos, tu garantía y tu derecho de devolución no cambian." },
   { q: "¿Cómo pago?", a: "Con tarjeta y otros métodos en la página segura de nuestra pasarela de pago. No guardamos los datos de tu tarjeta." },
 ];
 

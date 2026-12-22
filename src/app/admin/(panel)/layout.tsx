@@ -14,6 +14,8 @@ export default async function PanelLayout({ children }: { children: React.ReactN
         <Link href="/admin" className="font-semibold">Panel</Link>
         <Link href="/admin/pedidos">Pedidos</Link>
         <Link href="/admin/proveedores">Productos y proveedores</Link>
+        <Link href="/admin/escaparate">Escaparate</Link>
+        <Link href="/admin/tendencias">Tendencias</Link>
         <Link href="/admin/finanzas">Finanzas</Link>
         <span className="ml-auto text-muted">{admin.email}</span>
         <form action={logoutAction}><button className="underline">Salir</button></form>

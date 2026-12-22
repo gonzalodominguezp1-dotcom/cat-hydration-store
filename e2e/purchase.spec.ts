@@ -5,11 +5,11 @@ import { expect, test } from "@playwright/test";
  * Requires the app (`pnpm build && pnpm start`) with seeded data and synced
  * stock, and the worker (`pnpm worker`) running.
  */
-test("customer buys a fountain and the order reaches the supplier", async ({ page }) => {
+test("customer buys the featured product and the order reaches the supplier", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
-  await page.goto("/productos/fuente-acero-2-5-l");
+  await page.getByRole("link", { name: "Ver el masajeador" }).first().click();
   await page.getByRole("button", { name: "Añadir al carrito" }).click();
   await page.getByRole("link", { name: "Ir al carrito" }).click();
 
@@ -44,4 +44,8 @@ test("admin area requires login", async ({ page }) => {
   await expect(page.getByText("Ventas · últimos 30 días")).toBeVisible();
   await page.goto("/admin/finanzas");
   await expect(page.getByText("ROAS de equilibrio (con IVA)")).toBeVisible();
+  await page.goto("/admin/escaparate");
+  await expect(page.getByRole("heading", { name: "Escaparate: producto principal" })).toBeVisible();
+  await page.goto("/admin/tendencias");
+  await expect(page.getByText("Recomendación:")).toBeVisible();
 });

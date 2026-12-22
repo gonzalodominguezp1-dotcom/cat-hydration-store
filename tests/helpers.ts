@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { db } from "@/server/db";
 
 export async function resetDb() {
-  await db.$executeRawUnsafe(`TRUNCATE "OrderStatusEvent","OrderItem","Payment","Refund","Shipment","SupplierOrder","Order","PriceChange","Variant","Product","Supplier","Job","WebhookEvent","Incident" CASCADE`);
+  await db.$executeRawUnsafe(`TRUNCATE "OrderStatusEvent","OrderItem","Payment","Refund","Shipment","SupplierOrder","Order","PriceChange","Variant","Product","Supplier","Job","WebhookEvent","Incident","Landing","TrendReviewEntry","TrendReview","TrendCandidate" CASCADE`);
 }
 
 export async function seedCatalog() {

@@ -43,6 +43,7 @@ model Product {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   variants  Variant[]
+  landings  Landing[]
 }
 
 model Variant {
@@ -298,4 +299,86 @@ model FinanceScenario {
   key       String   @id
   params    Json
   updatedAt DateTime @updatedAt
+}
+
+/// Storefront content for the featured product. Exactly one landing is active
+/// at a time; swapping the main product = activating another landing.
+model Landing {
+  id             String    @id @default(cuid())
+  key            String    @unique
+  productId      String
+  product        Product   @relation(fields: [productId], references: [id])
+  active         Boolean   @default(false)
+  eyebrow        String
+  headline       String
+  subheadline    String
+  ctaLabel       String    @default("Ver producto")
+  /// [{ title, text }]
+  benefits       Json
+  /// [{ q, a }]
+  faq            Json
+  seoTitle       String
+  seoDescription String
+  activatedAt    DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([active])
+}
+
+enum TrendStatus {
+  PROPOSED
+  APPROVED
+  REJECTED
+  ACTIVE
+  RETIRED
+}
+
+/// One recurring (weekly) trend review: research snapshot + recommendation.
+model TrendReview {
+  id             String           @id @default(cuid())
+  weekOf         DateTime         @unique
+  summary        String
+  recommendation String
+  /// Slug of the candidate recommended as main product, if any.
+  recommendedSlug String?
+  createdAt      DateTime         @default(now())
+  entries        TrendReviewEntry[]
+}
+
+/// A product idea tracked across reviews.
+model TrendCandidate {
+  id               String             @id @default(cuid())
+  slug             String             @unique
+  name             String
+  category         String
+  status           TrendStatus        @default(PROPOSED)
+  /// Slug of the store Product, once it exists in the catalogue.
+  productSlug      String?
+  risks            String?
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  entries          TrendReviewEntry[]
+}
+
+/// Score and evidence of a candidate in one review (keeps history).
+model TrendReviewEntry {
+  id               String         @id @default(cuid())
+  reviewId         String
+  review           TrendReview    @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+  candidateId      String
+  candidate        TrendCandidate @relation(fields: [candidateId], references: [id])
+  score            Float
+  /// Ratings 0-5 used for the score.
+  ratings          Json
+  /// [{ source, url, date, metric }]
+  evidence         Json
+  estPriceCents    Int
+  estCostCents     Int
+  estShippingCents Int
+  contributionCents Int
+  rejectedReason   String?
+  notes            String?
+
+  @@unique([reviewId, candidateId])
 }

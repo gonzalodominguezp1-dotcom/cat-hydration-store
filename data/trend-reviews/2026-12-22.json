@@ -1,0 +1,93 @@
+{
+  "weekOf": "2026-12-22",
+  "summary": "Primera revisión. Ventana de enero: propósitos de Año Nuevo (ejercicio, descanso, bienestar) y frío. Los productos navideños ya llegan tarde para enviar antes de Reyes desde fuera de la UE. Costes y envíos son ESTIMACIONES a partir de precios de AliExpress (USD) con margen para almacén UE; ningún proveedor está verificado.",
+  "candidates": [
+    {
+      "slug": "masajeador-cervical-calor",
+      "productSlug": "masajeador-cervical-calor",
+      "name": "Masajeador cervical y de hombros con calor",
+      "category": "Bienestar / calor",
+      "estPriceCents": 3990,
+      "estCostCents": 1500,
+      "estShippingCents": 450,
+      "ratings": { "demand": 3.5, "momentum": 4.5, "euSupply": 3, "regulatoryRisk": 2, "competition": 3, "returnRisk": 1.5 },
+      "evidence": [
+        { "source": "Dropified – Products to Sell in January 2027", "url": "https://www.dropified.com/blog/products-to-sell-in-january-2027/", "date": "2026-12-14", "metric": "Masajeador de hombros con calor: coste 10,49 $, PVP típico 29,99 $, 140 vendidos (4,3★); el de muñeca con calor 8.872 vendidos" },
+        { "source": "Dropified – Trending Products This Week (cita a Ipsos, 11/12/2026)", "url": "https://www.dropified.com/blog/trending-products-this-week/", "date": "2026-12-16", "metric": "65 % planea dormir/descansar más en 2027 (Ipsos, EE. UU.)" },
+        { "source": "BuildTheDrop – What to sell in January 2027", "url": "https://buildthedrop.com/en/help/guides/best-dropshipping-products-january-2027", "date": "2026-11-30", "metric": "Bienestar y productos de frío entre las categorías de enero; productos con calor solo con certificaciones claras" }
+      ],
+      "risks": "Producto eléctrico: CE (LVD/EMC/RoHS), RAEE, batería si es inalámbrico, GPSR. No prometer efectos médicos. Exigir certificados al proveedor."
+    },
+    {
+      "slug": "tabla-flexiones-plegable",
+      "productSlug": "tabla-flexiones-plegable",
+      "name": "Tabla de flexiones plegable multiposición",
+      "category": "Fitness en casa",
+      "estPriceCents": 2990,
+      "estCostCents": 1000,
+      "estShippingCents": 500,
+      "ratings": { "demand": 3, "momentum": 4.5, "euSupply": 3, "regulatoryRisk": 0.5, "competition": 3.5, "returnRisk": 1 },
+      "evidence": [
+        { "source": "Dropified – Products to Sell in January 2027", "url": "https://www.dropified.com/blog/products-to-sell-in-january-2027/", "date": "2026-12-16", "metric": "Coste 19,79 $, PVP 28,99 $; un listado de TikTok Shop muestra 2.738 vendidos" },
+        { "source": "Dropified – Trending Products This Week (cita a Ipsos, 11/12/2026)", "url": "https://www.dropified.com/blog/trending-products-this-week/", "date": "2026-12-16", "metric": "73 % planea hacer más ejercicio en 2027 (Ipsos, EE. UU.)" }
+      ],
+      "risks": "Voluminoso: el envío real puede comerse el margen. Sin riesgo eléctrico."
+    },
+    {
+      "slug": "pistola-masaje-mini",
+      "productSlug": "pistola-masaje-mini",
+      "name": "Mini pistola de masaje",
+      "category": "Fitness / recuperación",
+      "estPriceCents": 3490,
+      "estCostCents": 1500,
+      "estShippingCents": 450,
+      "ratings": { "demand": 2, "momentum": 4, "euSupply": 3.5, "regulatoryRisk": 2, "competition": 4.5, "returnRisk": 1.5 },
+      "evidence": [
+        { "source": "Dropified – Products to Sell in January 2027", "url": "https://www.dropified.com/blog/products-to-sell-in-january-2027/", "date": "2026-12-14", "metric": "Coste 14,59 $, PVP 29,99 $, solo 10 vendidos en el listado" },
+        { "source": "BuildTheDrop – What to sell in January 2027", "url": "https://buildthedrop.com/en/help/guides/best-dropshipping-products-january-2027", "date": "2026-11-30", "metric": "Fitness como categoría de propósitos de Año Nuevo (sin cifras)" }
+      ],
+      "risks": "Mercado muy saturado y guerra de precios en Amazon."
+    },
+    {
+      "slug": "mascarilla-led-facial",
+      "name": "Mascarilla LED facial",
+      "category": "Belleza",
+      "estPriceCents": 4990,
+      "estCostCents": 1500,
+      "estShippingCents": 400,
+      "ratings": { "demand": 4.5, "momentum": 3.5, "euSupply": 2.5, "regulatoryRisk": 4, "competition": 4, "returnRisk": 2 },
+      "evidence": [
+        { "source": "Dropified – Products to Sell in January 2027", "url": "https://www.dropified.com/blog/products-to-sell-in-january-2027/", "date": "2026-12-14", "metric": "Un listado de mascarilla LED en TikTok Shop muestra 79.077 vendidos" },
+        { "source": "Lengow / Kalodata – TikTok Shop Europe Q2 2026", "url": "https://blog.lengow.com/tiktok-shop-europe-q2-2026-e500m-across-four-markets", "date": "2026-10-27", "metric": "Belleza = 15,9 % del GMV de TikTok Shop en España (90 días a 9/7/2026)" }
+      ],
+      "risks": "Alegaciones de salud/estética y posible encaje como producto sanitario: no apto sin revisión legal."
+    },
+    {
+      "slug": "batidora-portatil",
+      "name": "Batidora portátil inalámbrica",
+      "category": "Cocina / vida sana",
+      "estPriceCents": 2990,
+      "estCostCents": 1500,
+      "estShippingCents": 450,
+      "ratings": { "demand": 3, "momentum": 4, "euSupply": 3.5, "regulatoryRisk": 2, "competition": 4.5, "returnRisk": 2 },
+      "evidence": [
+        { "source": "Dropified – Products to Sell in January 2027", "url": "https://www.dropified.com/blog/products-to-sell-in-january-2027/", "date": "2026-12-16", "metric": "Coste 15,02 $, PVP 22,99 $: el margen más bajo de la lista" },
+        { "source": "Dropified – Trending Products This Week (cita a Ipsos)", "url": "https://www.dropified.com/blog/trending-products-this-week/", "date": "2026-12-16", "metric": "75 % planea comer más sano en 2027 (Ipsos, EE. UU.)" }
+      ],
+      "risks": "Margen demasiado bajo con almacén UE; contacto con alimentos + batería."
+    },
+    {
+      "slug": "leggings-sin-costuras",
+      "name": "Leggings deportivos sin costuras",
+      "category": "Ropa deportiva",
+      "estPriceCents": 2490,
+      "estCostCents": 700,
+      "estShippingCents": 350,
+      "ratings": { "demand": 5, "momentum": 3.5, "euSupply": 3, "regulatoryRisk": 0.5, "competition": 5, "returnRisk": 4 },
+      "evidence": [
+        { "source": "FastMoss – Top TikTok Shop products in Europe (abril 2026)", "url": "https://www.fastmoss.com/blog/tiktok-shop-europe-top-products-april-2026/", "date": "2026-04-30", "metric": "N.º 1 en TikTok Shop España: 28.787 pedidos en 30 días (Easy Yoga)" }
+      ],
+      "risks": "Tallas = muchas devoluciones; dominado por marcas con afiliados. Datos de abril: repetir con datos frescos."
+    }
+  ]
+}

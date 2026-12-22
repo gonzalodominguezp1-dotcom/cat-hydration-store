@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: { default: `${site.name} · ${site.tagline}`, template: `%s · ${site.name}` },
   description:
-    "Fuentes bebedero para gatos, filtros de recambio y guías prácticas para elegir, limpiar y mantener la fuente de tu gato.",
+    "Una selección corta de los productos más buscados del momento, con precio final claro, envío desde la UE y 14 días para devolver.",
   openGraph: { siteName: site.name, locale: "es_ES", type: "website" },
 };
 
@@ -21,9 +21,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               {site.name}
             </Link>
             <div className="flex items-center gap-5 text-sm">
-              <Link href="/productos/fuente-acero-2-5-l">Fuente</Link>
-              <Link href="/productos/filtros-recambio">Filtros</Link>
-              <Link href="/guia/hidratacion-gatos" className="hidden sm:inline">Guía</Link>
+              <Link href="/">Destacado</Link>
+              <Link href="/productos">Catálogo</Link>
               <Link href="/faq" className="hidden sm:inline">FAQ</Link>
               <Link href="/carrito" className="rounded-full bg-accent text-white px-3 py-1.5">
                 Carrito
