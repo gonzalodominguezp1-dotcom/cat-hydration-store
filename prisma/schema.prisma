@@ -32,6 +32,8 @@ model Product {
   description String
   brand       String?
   active      Boolean @default(true)
+  /// Store front that sells it (see src/lib/stores.ts).
+  storeKey    String  @default("novaly")
 
   // GPSR (Reg. EU 2023/988) information shown on the product page.
   manufacturerName      String?
@@ -94,6 +96,8 @@ enum OrderStatus {
 model Order {
   id                 String      @id @default(cuid())
   number             String      @unique
+  /// Store front where the order was placed.
+  storeKey           String      @default("novaly")
   status             OrderStatus @default(PENDING_PAYMENT)
   email              String
   fullName           String
@@ -302,10 +306,11 @@ model FinanceScenario {
 }
 
 /// Storefront content for the featured product. Exactly one landing is active
-/// at a time; swapping the main product = activating another landing.
+/// per store at a time; swapping the main product = activating another landing.
 model Landing {
   id             String    @id @default(cuid())
   key            String    @unique
+  storeKey       String    @default("novaly")
   productId      String
   product        Product   @relation(fields: [productId], references: [id])
   active         Boolean   @default(false)
@@ -323,7 +328,7 @@ model Landing {
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
-  @@index([active])
+  @@index([storeKey, active])
 }
 
 enum TrendStatus {
@@ -337,19 +342,23 @@ enum TrendStatus {
 /// One recurring (weekly) trend review: research snapshot + recommendation.
 model TrendReview {
   id             String           @id @default(cuid())
-  weekOf         DateTime         @unique
+  storeKey       String           @default("novaly")
+  weekOf         DateTime
   summary        String
   recommendation String
   /// Slug of the candidate recommended as main product, if any.
   recommendedSlug String?
   createdAt      DateTime         @default(now())
   entries        TrendReviewEntry[]
+
+  @@unique([storeKey, weekOf])
 }
 
 /// A product idea tracked across reviews.
 model TrendCandidate {
   id               String             @id @default(cuid())
   slug             String             @unique
+  storeKey         String             @default("novaly")
   name             String
   category         String
   status           TrendStatus        @default(PROPOSED)

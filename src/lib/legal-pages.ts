@@ -1,15 +1,20 @@
-import { site } from "./site";
+import type { StoreConfig } from "./stores";
 
 /**
  * DRAFT legal texts. They are a starting structure, not legal advice, and
  * must be reviewed by a professional before the store is published.
  */
-export const LEGAL_PAGES: Record<string, { title: string; sections: { h: string; p: string[] }[] }> = {
+export type LegalPage = { title: string; sections: { h: string; p: string[] }[] };
+
+export const LEGAL_SLUGS = ["aviso-legal", "condiciones", "devoluciones", "envios", "privacidad", "cookies"] as const;
+
+export function legalPages(site: StoreConfig): Record<string, LegalPage> {
+  return {
   "aviso-legal": {
     title: "Aviso legal",
     sections: [
       { h: "Titular del sitio", p: [`${site.seller.legalName}, ${site.seller.taxId}, ${site.seller.address}. Email: ${site.supportEmail}.`] },
-      { h: "Objeto", p: ["Este sitio ofrece la venta a distancia de productos para mascotas a consumidores."] },
+      { h: "Objeto", p: [site.legalObject] },
     ],
   },
   condiciones: {
@@ -47,3 +52,4 @@ export const LEGAL_PAGES: Record<string, { title: string; sections: { h: string;
     sections: [{ h: "Cookies utilizadas", p: ["Este sitio solo usa almacenamiento técnico necesario (carrito). No usamos cookies de analítica ni publicidad; si las añadimos, pediremos tu consentimiento antes."] }],
   },
 };
+}

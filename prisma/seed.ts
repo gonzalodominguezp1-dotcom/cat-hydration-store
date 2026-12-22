@@ -1,5 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import type { SeedProduct } from "./seed-types";
+import { ASTURTECH_PRODUCTS, PRAUVERDE_PRODUCTS } from "./seed-stores";
 
 const db = new PrismaClient();
 
@@ -8,26 +10,7 @@ const db = new PrismaClient();
  * (data/trend-reviews/2026-12-22.json). They are linked to the SIMULATED
  * supplier; costs are ESTIMATES, not supplier quotes.
  */
-type SeedProduct = {
-  slug: string;
-  name: string;
-  subtitle: string;
-  description: string;
-  safetyInformation?: string;
-  variant: { sku: string; name: string; priceGrossCents: number; supplierSku: string; supplierCostCents: number; supplierShippingCents: number };
-  landing: {
-    eyebrow: string;
-    headline: string;
-    subheadline: string;
-    ctaLabel: string;
-    benefits: { title: string; text: string }[];
-    faq: { q: string; a: string }[];
-    seoTitle: string;
-    seoDescription: string;
-  };
-};
-
-const PRODUCTS: SeedProduct[] = [
+const NOVALY_PRODUCTS: Omit<SeedProduct, "storeKey">[] = [
   {
     slug: "masajeador-cervical-calor",
     name: "Masajeador cervical y de hombros con calor",
@@ -101,6 +84,12 @@ const PRODUCTS: SeedProduct[] = [
   },
 ];
 
+const PRODUCTS: SeedProduct[] = [
+  ...NOVALY_PRODUCTS.map((p) => ({ ...p, storeKey: "novaly" })),
+  ...ASTURTECH_PRODUCTS,
+  ...PRAUVERDE_PRODUCTS,
+];
+
 async function main() {
   const supplier = await db.supplier.upsert({
     where: { code: "sim" },
@@ -115,14 +104,18 @@ async function main() {
     const product = await db.product.upsert({
       where: { slug: p.slug },
       update: {},
-      create: { slug: p.slug, name: p.name, subtitle: p.subtitle, description: p.description, safetyInformation: p.safetyInformation },
+      create: { slug: p.slug, storeKey: p.storeKey, name: p.name, subtitle: p.subtitle, description: p.description, safetyInformation: p.safetyInformation },
     });
     await db.variant.upsert({ where: { sku: p.variant.sku }, update: {}, create: { ...p.variant, productId: product.id, stock: 0, supplierId: supplier.id } });
-    await db.landing.upsert({ where: { key: p.slug }, update: {}, create: { key: p.slug, productId: product.id, ...p.landing } });
+    await db.landing.upsert({ where: { key: p.slug }, update: {}, create: { key: p.slug, storeKey: p.storeKey, productId: product.id, ...p.landing } });
   }
 
-  if (!(await db.landing.findFirst({ where: { active: true } }))) {
-    await db.landing.update({ where: { key: PRODUCTS[0].slug }, data: { active: true, activatedAt: new Date() } });
+  // First product of each store is its featured product until a trend review says otherwise.
+  for (const storeKey of [...new Set(PRODUCTS.map((p) => p.storeKey))]) {
+    if (!(await db.landing.findFirst({ where: { storeKey, active: true } }))) {
+      const first = PRODUCTS.find((p) => p.storeKey === storeKey)!;
+      await db.landing.update({ where: { key: first.slug }, data: { active: true, activatedAt: new Date() } });
+    }
   }
 
   const email = (process.env.ADMIN_EMAIL ?? "admin@example.com").toLowerCase();

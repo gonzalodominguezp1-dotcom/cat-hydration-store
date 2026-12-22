@@ -1,3 +1,4 @@
+import { storeName } from "@/components/admin/store-tabs";
 import { db } from "@/server/db";
 import { formatEur } from "@/server/checkout/pricing";
 import { contributionCents } from "@/server/suppliers/inventory-sync-service";
@@ -28,7 +29,7 @@ export default async function SuppliersAdmin() {
                   return (
                     <tr key={v.id}>
                       <td className="p-2">{v.sku}</td>
-                      <td className="p-2">{v.product.name} – {v.name}</td>
+                      <td className="p-2">{v.product.name} – {v.name}<br /><span className="text-xs text-muted">{storeName(v.product.storeKey)}</span></td>
                       <td className="p-2">{formatEur(v.priceGrossCents)}</td>
                       <td className="p-2">{formatEur(v.supplierCostCents)}</td>
                       <td className="p-2">{formatEur(v.supplierShippingCents)}</td>

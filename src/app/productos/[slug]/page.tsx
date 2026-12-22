@@ -3,14 +3,14 @@ import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/add-to-cart";
 import { getProductBySlug } from "@/server/catalog/queries";
 import { formatEur } from "@/server/checkout/pricing";
-import { site } from "@/lib/site";
+import { getCurrentStore } from "@/server/storefront/current-store";
 
 export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const product = await getProductBySlug((await params).slug);
+  const product = await getProductBySlug((await params).slug, (await getCurrentStore()).key);
   if (!product) return {};
   return {
     title: product.name,
@@ -21,7 +21,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ProductPage({ params }: Props) {
-  const product = await getProductBySlug((await params).slug);
+  const site = await getCurrentStore();
+  const product = await getProductBySlug((await params).slug, site.key);
   if (!product) notFound();
 
   const jsonLd = {

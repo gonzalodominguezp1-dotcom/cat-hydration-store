@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "@/server/db";
-import { startCheckout } from "@/server/checkout/checkout-service";
+import { startCheckout as startCheckoutIn } from "@/server/checkout/checkout-service";
+import { quoteCart } from "@/server/checkout/quote";
 import { FakePaymentProvider } from "@/server/payments/fake-provider";
 import { setPaymentProvider } from "@/server/payments/registry";
 import { handlePaymentEvent } from "@/server/payments/webhook-service";
@@ -11,6 +12,9 @@ import { registerSupplierAdapter, resetSupplierAdapters } from "@/server/supplie
 import { syncInventory } from "@/server/suppliers/inventory-sync-service";
 import { refundOrder } from "@/server/payments/refund-service";
 import { checkoutPayload, resetDb, seedCatalog } from "./helpers";
+
+const NOVALY = { storeKey: "novaly", baseUrl: "http://localhost:3000" };
+const startCheckout = (raw: unknown) => startCheckoutIn(raw, NOVALY);
 
 let pay: FakePaymentProvider;
 let supplier: MockSupplierAdapter;
@@ -33,6 +37,34 @@ async function verifiedEvent(e: PaymentEvent) {
   const body = JSON.stringify(e);
   return pay.verifyWebhook(body, new Headers({ "x-fake-signature": pay.sign(body) }));
 }
+
+describe("multi-store", () => {
+  it("only sells a product on its own store and records the store on the order", async () => {
+    const { fountain, supplier } = await seedCatalog();
+    const garden = await db.product.create({ data: { slug: "tijera-test", name: "Tijera test", description: "x", storeKey: "prauverde" } });
+    const pruner = await db.variant.create({
+      data: { productId: garden.id, sku: "PV-T", name: "u", priceGrossCents: 2990, stock: 10, supplierId: supplier.id, supplierSku: "SIM-PRUNER-BYPASS", supplierCostCents: 900, supplierShippingCents: 350 },
+    });
+    const prau = { storeKey: "prauverde", baseUrl: "https://tienda.prauverde.es" };
+
+    await expect(startCheckoutIn(checkoutPayload(fountain.id), prau)).rejects.toThrow(/no está disponible/);
+    await expect(startCheckout(checkoutPayload(pruner.id))).rejects.toThrow(/no está disponible/);
+
+    const { orderId, redirectUrl } = await startCheckoutIn(checkoutPayload(pruner.id), prau);
+    expect((await db.order.findUniqueOrThrow({ where: { id: orderId } })).storeKey).toBe("prauverde");
+    expect(decodeURIComponent(redirectUrl)).toContain("https://tienda.prauverde.es/pedido/");
+
+    const quote = await quoteCart({ lines: [{ variantId: fountain.id, quantity: 1 }, { variantId: pruner.id, quantity: 1 }] }, "prauverde");
+    expect(quote.items.map((i) => i.variantId)).toEqual([pruner.id]);
+  });
+
+  it("does not let a checkout key be reused from another store", async () => {
+    const { fountain } = await seedCatalog();
+    const payload = checkoutPayload(fountain.id);
+    await startCheckout(payload);
+    await expect(startCheckoutIn(payload, { storeKey: "asturtech", baseUrl: "https://x.es" })).rejects.toThrow(/otra tienda/);
+  });
+});
 
 describe("checkout", () => {
   it("computes prices on the server and adds shipping under 49 €", async () => {

@@ -24,6 +24,18 @@ export class MockSupplierAdapter implements SupplierAdapter {
     { supplierSku: "SIM-NECK-HEAT", name: "[SIMULADO] Masajeador cervical con calor", costCents: 1500, shippingCents: 450, stock: 200 },
     { supplierSku: "SIM-PUSHUP-BOARD", name: "[SIMULADO] Tabla de flexiones plegable", costCents: 1000, shippingCents: 500, stock: 150 },
     { supplierSku: "SIM-MINI-GUN", name: "[SIMULADO] Mini pistola de masaje", costCents: 1500, shippingCents: 450, stock: 150 },
+    // AsturTech store (estimated costs).
+    { supplierSku: "SIM-MESH-WIFI-2", name: "[SIMULADO] Kit Wi-Fi mesh 2 nodos", costCents: 4200, shippingCents: 550, stock: 80 },
+    { supplierSku: "SIM-SSD-EXT-1TB", name: "[SIMULADO] SSD externo 1 TB USB-C", costCents: 5200, shippingCents: 450, stock: 100 },
+    { supplierSku: "SIM-HUB-USBC-7", name: "[SIMULADO] Hub USB-C 7 en 1", costCents: 1200, shippingCents: 350, stock: 200 },
+    { supplierSku: "SIM-KEYBOX", name: "[SIMULADO] Caja de llaves con código", costCents: 900, shippingCents: 450, stock: 150 },
+    { supplierSku: "SIM-LAPTOP-STAND", name: "[SIMULADO] Soporte elevador portátil", costCents: 900, shippingCents: 400, stock: 150 },
+    // Prau Verde store (estimated costs).
+    { supplierSku: "SIM-PRUNER-BYPASS", name: "[SIMULADO] Tijera de podar bypass", costCents: 900, shippingCents: 350, stock: 200 },
+    { supplierSku: "SIM-LOPPER", name: "[SIMULADO] Tijera de dos manos para ramas", costCents: 1400, shippingCents: 550, stock: 120 },
+    { supplierSku: "SIM-FROST-FLEECE", name: "[SIMULADO] Manta antiheladas 2 x 10 m", costCents: 550, shippingCents: 350, stock: 300 },
+    { supplierSku: "SIM-GLOVES-2", name: "[SIMULADO] Guantes de jardín impermeables x2", costCents: 550, shippingCents: 300, stock: 300 },
+    { supplierSku: "SIM-DRIP-KIT", name: "[SIMULADO] Kit de riego por goteo 30 m", costCents: 1800, shippingCents: 550, stock: 100 },
   ];
 
   /** Test hooks to simulate supplier behaviour. */

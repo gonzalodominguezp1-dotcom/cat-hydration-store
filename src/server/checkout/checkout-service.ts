@@ -1,7 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { z } from "zod";
 import { db } from "../db";
-import { env } from "../env";
 import { getPaymentProvider } from "../payments/registry";
 import { SHIPPING_COUNTRIES, shippingFor, vatIncluded, type CountryCode } from "./pricing";
 
@@ -37,21 +36,29 @@ function orderNumber(): string {
   return `P${ymd}-${randomBytes(3).toString("hex").toUpperCase()}`;
 }
 
+export type CheckoutContext = {
+  /** Store front the customer is buying from; only its products can be bought. */
+  storeKey: string;
+  /** Base URL the payment page returns to (the store's own domain). */
+  baseUrl: string;
+};
+
 /**
  * Creates the order with prices computed on the server (never trusted from the
  * client) and opens a hosted checkout session.
  */
-export async function startCheckout(raw: unknown): Promise<{ orderId: string; redirectUrl: string }> {
+export async function startCheckout(raw: unknown, ctx: CheckoutContext): Promise<{ orderId: string; redirectUrl: string }> {
   const input = checkoutSchema.parse(raw);
 
   const existing = await db.order.findUnique({ where: { checkoutKey: input.checkoutKey }, include: { payments: true } });
   if (existing) {
     if (existing.status !== "PENDING_PAYMENT") throw new CheckoutError("Este pedido ya se ha procesado.");
+    if (existing.storeKey !== ctx.storeKey) throw new CheckoutError("Este pedido pertenece a otra tienda.");
   }
 
   const variantIds = [...new Set(input.lines.map((l) => l.variantId))];
   const variants = await db.variant.findMany({
-    where: { id: { in: variantIds }, active: true, product: { active: true } },
+    where: { id: { in: variantIds }, active: true, product: { active: true, storeKey: ctx.storeKey } },
     include: { product: true },
   });
   const lines = input.lines.map((l) => {
@@ -71,6 +78,7 @@ export async function startCheckout(raw: unknown): Promise<{ orderId: string; re
     (await db.order.create({
       data: {
         number: orderNumber(),
+        storeKey: ctx.storeKey,
         email: input.email.toLowerCase(),
         fullName: input.fullName,
         addressLine1: input.addressLine1,
@@ -100,7 +108,7 @@ export async function startCheckout(raw: unknown): Promise<{ orderId: string; re
     }));
 
   const provider = getPaymentProvider();
-  const appUrl = env().APP_URL;
+  const appUrl = ctx.baseUrl.replace(/\/$/, "");
   const session = await provider.createCheckout({
     orderId: order.id,
     orderNumber: order.number,

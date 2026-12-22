@@ -49,3 +49,33 @@ test("admin area requires login", async ({ page }) => {
   await page.goto("/admin/tendencias");
   await expect(page.getByText("Recomendación:")).toBeVisible();
 });
+
+/** Same app, another store front: chosen by host name (prauverde.localhost = tienda.prauverde.es). */
+test("Prau Verde store shows its own catalogue and completes a purchase", async ({ page, baseURL }) => {
+  const url = new URL(baseURL ?? "http://localhost:3000");
+  url.hostname = "prauverde.localhost";
+  const prau = url.origin;
+
+  await page.goto(`${prau}/`);
+  await expect(page.locator("html")).toHaveAttribute("data-store", "prauverde");
+  await expect(page.getByRole("link", { name: /Volver a prauverde\.es/ })).toBeVisible();
+  await page.goto(`${prau}/productos`);
+  await expect(page.getByText("Tijera de podar bypass")).toBeVisible();
+  await expect(page.getByText("Masajeador cervical")).toHaveCount(0);
+  const other = await page.goto(`${prau}/productos/masajeador-cervical-calor`);
+  expect(other?.status()).toBe(404);
+
+  await page.goto(`${prau}/productos/tijera-podar-bypass`);
+  await page.getByRole("button", { name: "Añadir al carrito" }).click();
+  await page.getByRole("link", { name: "Ir al carrito" }).click();
+  await expect(page.getByText("Total (IVA incluido)")).toBeVisible();
+  await page.getByPlaceholder("Email").fill("e2e-prau@example.com");
+  await page.getByPlaceholder("Nombre y apellidos").fill("Cliente Prau");
+  await page.getByPlaceholder("Dirección").fill("Calle del Agua 1");
+  await page.getByPlaceholder("Código postal").fill("33300");
+  await page.getByPlaceholder("Ciudad").fill("Villaviciosa");
+  await page.locator('input[name="acceptTerms"]').check();
+  await page.getByRole("button", { name: /Pagar/ }).click();
+  await page.getByRole("button", { name: "Simular pago correcto" }).click();
+  await expect(page.getByRole("heading", { name: "Pago confirmado" })).toBeVisible();
+});

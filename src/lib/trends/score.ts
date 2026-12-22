@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { contributionCents } from "@/server/suppliers/inventory-sync-service";
+import { STORE_KEYS } from "@/lib/stores";
 
 /**
  * Trend scoring. Pure functions so the weekly review is reproducible and
@@ -46,6 +47,8 @@ export const candidateInputSchema = z.object({
 });
 
 export const reviewFileSchema = z.object({
+  /** Store front the review is for (src/lib/stores.ts). Each store rotates among products that fit its website. */
+  store: z.enum(STORE_KEYS).default("novaly"),
   weekOf: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   summary: z.string().min(10),
   candidates: z.array(candidateInputSchema).min(1),
@@ -54,6 +57,7 @@ export const reviewFileSchema = z.object({
 export type Ratings = z.infer<typeof ratingsSchema>;
 export type CandidateInput = z.infer<typeof candidateInputSchema>;
 export type ReviewFile = z.infer<typeof reviewFileSchema>;
+export type ReviewFileInput = z.input<typeof reviewFileSchema>;
 
 export const RULES = {
   /** Minimum contribution per unit before ads (cents). */

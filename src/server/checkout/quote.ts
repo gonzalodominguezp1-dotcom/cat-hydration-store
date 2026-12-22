@@ -7,10 +7,10 @@ export const quoteSchema = z.object({
 });
 
 /** Server-side prices for the cart. The client never sends prices. */
-export async function quoteCart(raw: unknown) {
+export async function quoteCart(raw: unknown, storeKey: string) {
   const { lines } = quoteSchema.parse(raw);
   const variants = await db.variant.findMany({
-    where: { id: { in: lines.map((l) => l.variantId) }, active: true, product: { active: true } },
+    where: { id: { in: lines.map((l) => l.variantId) }, active: true, product: { active: true, storeKey } },
     include: { product: true },
   });
   const items = lines.flatMap((l) => {

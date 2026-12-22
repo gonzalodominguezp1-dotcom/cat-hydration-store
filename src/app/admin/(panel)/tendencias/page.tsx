@@ -3,25 +3,31 @@ import { formatEur } from "@/server/checkout/pricing";
 import { evidenceSchema } from "@/lib/trends/score";
 import { z } from "zod";
 import { activateLandingAction, setTrendStatusAction } from "../../actions";
+import { STORES } from "@/lib/stores";
+import { StoreTabs, pickAdminStore } from "@/components/admin/store-tabs";
 
 const STATUS_LABEL = { PROPOSED: "Propuesto", APPROVED: "Aprobado", REJECTED: "Descartado", ACTIVE: "Principal", RETIRED: "Retirado" } as const;
 
-export default async function TrendsAdmin() {
+export default async function TrendsAdmin({ searchParams }: { searchParams: Promise<{ store?: string }> }) {
+  const storeKey = pickAdminStore((await searchParams).store, "novaly");
+  const tabs = <div className="mb-4"><StoreTabs path="/admin/tendencias" current={storeKey} /></div>;
   const review = await db.trendReview.findFirst({
+    where: { storeKey },
     orderBy: { weekOf: "desc" },
     include: { entries: { include: { candidate: true }, orderBy: { score: "desc" } } },
   });
-  const history = await db.trendReview.findMany({ orderBy: { weekOf: "desc" }, take: 10, select: { id: true, weekOf: true, recommendedSlug: true } });
+  const history = await db.trendReview.findMany({ where: { storeKey }, orderBy: { weekOf: "desc" }, take: 10, select: { id: true, weekOf: true, recommendedSlug: true } });
   if (!review) {
-    return <p className="text-sm text-muted">Aún no hay revisiones. Ejecuta <code>pnpm trends:review data/trend-reviews/AAAA-MM-DD.json</code>.</p>;
+    return <div>{tabs}<p className="text-sm text-muted">Aún no hay revisiones para {STORES[storeKey].name}. Ejecuta <code>pnpm trends:review data/trend-reviews/{storeKey === "novaly" ? "" : `${storeKey}/`}AAAA-MM-DD.json</code>.</p></div>;
   }
-  const landings = await db.landing.findMany({ select: { id: true, active: true, product: { select: { slug: true } } } });
+  const landings = await db.landing.findMany({ where: { storeKey }, select: { id: true, active: true, product: { select: { slug: true } } } });
   const landingBySlug = new Map(landings.map((l) => [l.product.slug, l]));
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-lg font-semibold">Revisión de tendencias · semana del {review.weekOf.toISOString().slice(0, 10)}</h1>
+        {tabs}
+        <h1 className="text-lg font-semibold">Revisión de tendencias de {STORES[storeKey].name} · semana del {review.weekOf.toISOString().slice(0, 10)}</h1>
         <p className="mt-2 text-sm text-muted max-w-3xl">{review.summary}</p>
         <p className="mt-3 rounded-lg bg-accent-soft p-3 text-sm"><strong>Recomendación:</strong> {review.recommendation}</p>
       </div>
