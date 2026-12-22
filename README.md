@@ -1,3 +1,6 @@
+> **Cambio de enfoque (22/12/2026):** la tienda rota su producto principal según la demanda.
+> Ver [docs/TREND_ROTATION.md](docs/TREND_ROTATION.md). Revisión actual: `data/trend-reviews/2026-12-22.report.md`.
+
 # Tienda de hidratación felina (nombre provisional: Fuente Felina)
 
 Tienda propia (sin Shopify) para vender fuentes para gatos, filtros y accesorios por dropshipping desde proveedores de la UE.

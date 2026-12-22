@@ -21,6 +21,9 @@ export class MockSupplierAdapter implements SupplierAdapter {
     { supplierSku: "SIM-FOUNTAIN-25", name: "[SIMULADO] Fuente acero 2,5 l", costCents: 1300, shippingCents: 600, stock: 120 },
     { supplierSku: "SIM-FILTER-6", name: "[SIMULADO] Filtros recambio x6", costCents: 400, shippingCents: 0, stock: 500 },
     { supplierSku: "SIM-BRUSH", name: "[SIMULADO] Cepillo limpieza bomba", costCents: 150, shippingCents: 0, stock: 300 },
+    { supplierSku: "SIM-NECK-HEAT", name: "[SIMULADO] Masajeador cervical con calor", costCents: 1500, shippingCents: 450, stock: 200 },
+    { supplierSku: "SIM-PUSHUP-BOARD", name: "[SIMULADO] Tabla de flexiones plegable", costCents: 1000, shippingCents: 500, stock: 150 },
+    { supplierSku: "SIM-MINI-GUN", name: "[SIMULADO] Mini pistola de masaje", costCents: 1500, shippingCents: 450, stock: 150 },
   ];
 
   /** Test hooks to simulate supplier behaviour. */

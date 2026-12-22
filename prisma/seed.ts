@@ -4,9 +4,103 @@ import bcrypt from "bcryptjs";
 const db = new PrismaClient();
 
 /**
- * Development seed. Products are linked to the SIMULATED supplier and their
- * costs are estimates from MARKET_RESEARCH.md, not supplier quotes.
+ * Development seed. Products come from the trend review of 2026-12-22
+ * (data/trend-reviews/2026-12-22.json). They are linked to the SIMULATED
+ * supplier; costs are ESTIMATES, not supplier quotes.
  */
+type SeedProduct = {
+  slug: string;
+  name: string;
+  subtitle: string;
+  description: string;
+  safetyInformation?: string;
+  variant: { sku: string; name: string; priceGrossCents: number; supplierSku: string; supplierCostCents: number; supplierShippingCents: number };
+  landing: {
+    eyebrow: string;
+    headline: string;
+    subheadline: string;
+    ctaLabel: string;
+    benefits: { title: string; text: string }[];
+    faq: { q: string; a: string }[];
+    seoTitle: string;
+    seoDescription: string;
+  };
+};
+
+const PRODUCTS: SeedProduct[] = [
+  {
+    slug: "masajeador-cervical-calor",
+    name: "Masajeador cervical y de hombros con calor",
+    subtitle: "Se apoya sobre el cuello, calor suave y varios niveles (ficha provisional)",
+    description:
+      "Ficha provisional para desarrollo. Las especificaciones definitivas (potencia, temperatura máxima, batería, autonomía, materiales y certificados CE) se publicarán cuando el proveedor las confirme y hayamos probado una muestra.\n\nNo es un producto sanitario y no sustituye el consejo médico.",
+    safetyInformation:
+      "No usar mientras duermes ni sobre piel dañada. Máximo 15 minutos seguidos. No recomendado durante el embarazo, con marcapasos o problemas de sensibilidad sin consultar al médico. (Texto provisional: sustituir por las advertencias del fabricante.)",
+    variant: { sku: "NV-NECK-HEAT", name: "Unidad", priceGrossCents: 3990, supplierSku: "SIM-NECK-HEAT", supplierCostCents: 1500, supplierShippingCents: 450 },
+    landing: {
+      eyebrow: "Lo más buscado para el frío de enero",
+      headline: "Calor y masaje para el cuello después de un día de pantalla.",
+      subheadline: "Te lo colocas en segundos sobre los hombros y eliges intensidad y calor. Sin cables mientras lo usas.",
+      ctaLabel: "Ver el masajeador",
+      benefits: [
+        { title: "Para casa y oficina", text: "Diseño ligero que se apoya en los hombros mientras lees, trabajas o ves una serie." },
+        { title: "Tú eliges la intensidad", text: "Varios niveles de masaje y calor. Empieza suave y ve subiendo." },
+        { title: "Datos reales, no promesas", text: "Publicaremos medidas, autonomía y certificados reales cuando probemos la muestra. No prometemos efectos médicos." },
+      ],
+      faq: [
+        { q: "¿Es un producto sanitario?", a: "No. Es un aparato de bienestar. Si tienes dolor persistente, consulta con un profesional sanitario." },
+        { q: "¿Cuánto tiempo puedo usarlo?", a: "Recomendamos sesiones de hasta 15 minutos. El modelo definitivo tendrá apagado automático (pendiente de confirmar con el proveedor)." },
+        { q: "¿Cómo se carga?", a: "Por USB-C (pendiente de confirmar con la ficha del proveedor)." },
+      ],
+      seoTitle: "Masajeador cervical con calor",
+      seoDescription: "Masajeador de cuello y hombros con calor y varios niveles. Precio final con IVA, envío desde la UE y 14 días para devolver.",
+    },
+  },
+  {
+    slug: "tabla-flexiones-plegable",
+    name: "Tabla de flexiones plegable multiposición",
+    subtitle: "Para entrenar pecho, hombros y tríceps en casa (ficha provisional)",
+    description: "Ficha provisional para desarrollo. Medidas, peso y carga máxima se publicarán con el producto real del proveedor.",
+    variant: { sku: "NV-PUSHUP", name: "Unidad", priceGrossCents: 2990, supplierSku: "SIM-PUSHUP-BOARD", supplierCostCents: 1000, supplierShippingCents: 500 },
+    landing: {
+      eyebrow: "Propósito de Año Nuevo",
+      headline: "Entrena en casa con 10 minutos y una tabla que se guarda en un cajón.",
+      subheadline: "Colores para cada zona: cambias la posición de las asas y trabajas pecho, hombros o tríceps.",
+      ctaLabel: "Ver la tabla",
+      benefits: [
+        { title: "Sin gimnasio", text: "Se pliega y cabe debajo de la cama." },
+        { title: "Guía de rutinas", text: "Te damos rutinas cortas para empezar desde cero." },
+        { title: "Sin humo", text: "No prometemos abdominales en 7 días: constancia y una buena técnica." },
+      ],
+      faq: [{ q: "¿Sirve si empiezo de cero?", a: "Sí: puedes empezar con flexiones apoyando las rodillas." }],
+      seoTitle: "Tabla de flexiones plegable",
+      seoDescription: "Tabla de flexiones plegable multiposición para entrenar en casa. Envío desde la UE y 14 días para devolver.",
+    },
+  },
+  {
+    slug: "pistola-masaje-mini",
+    name: "Mini pistola de masaje",
+    subtitle: "Compacta, para después de entrenar (ficha provisional)",
+    description: "Ficha provisional para desarrollo. Especificaciones y certificados pendientes del proveedor.",
+    safetyInformation: "No usar sobre huesos, articulaciones ni zonas inflamadas. (Texto provisional.)",
+    variant: { sku: "NV-MINI-GUN", name: "Unidad", priceGrossCents: 3490, supplierSku: "SIM-MINI-GUN", supplierCostCents: 1500, supplierShippingCents: 450 },
+    landing: {
+      eyebrow: "Recuperación después de entrenar",
+      headline: "Una pistola de masaje que cabe en la mochila del gimnasio.",
+      subheadline: "Varias velocidades y cabezales intercambiables.",
+      ctaLabel: "Ver la pistola",
+      benefits: [
+        { title: "Compacta", text: "Tamaño de bolsillo grande." },
+        { title: "Cabezales", text: "Para zonas grandes y puntos concretos." },
+        { title: "Sin promesas médicas", text: "Es un aparato de bienestar." },
+      ],
+      faq: [],
+      seoTitle: "Mini pistola de masaje",
+      seoDescription: "Mini pistola de masaje compacta con varias velocidades. Envío desde la UE.",
+    },
+  },
+];
+
 async function main() {
   const supplier = await db.supplier.upsert({
     where: { code: "sim" },
@@ -14,52 +108,22 @@ async function main() {
     update: {},
   });
 
-  const fountain = await db.product.upsert({
-    where: { slug: "fuente-acero-2-5-l" },
-    update: {},
-    create: {
-      slug: "fuente-acero-2-5-l",
-      name: "Fuente para gatos de acero inoxidable 2,5 l",
-      subtitle: "Bandeja de acero inoxidable y filtro de recambio (ficha provisional)",
-      description:
-        "Ficha de ejemplo para desarrollo. Las especificaciones definitivas (ruido medido, consumo, materiales) se publicarán cuando tengamos el producto real del proveedor y lo hayamos probado.",
-      manufacturerName: null,
-      safetyInformation:
-        "Usar solo con el adaptador incluido. Desconectar antes de limpiar. No dejar funcionar la bomba sin agua. (Texto provisional: sustituir por las advertencias del fabricante.)",
-    },
-  });
-  await db.variant.upsert({
-    where: { sku: "FF-FUENTE-25" },
-    update: {},
-    create: { productId: fountain.id, sku: "FF-FUENTE-25", name: "Fuente 2,5 l", priceGrossCents: 3990, stock: 0, supplierId: supplier.id, supplierSku: "SIM-FOUNTAIN-25", supplierCostCents: 1300, supplierShippingCents: 600 },
-  });
+  // Previous niche (cat fountains): keep rows for order history but hide them.
+  await db.product.updateMany({ where: { slug: { in: ["fuente-acero-2-5-l", "filtros-recambio", "cepillo-limpieza-bomba"] } }, data: { active: false } });
 
-  const filters = await db.product.upsert({
-    where: { slug: "filtros-recambio" },
-    update: {},
-    create: {
-      slug: "filtros-recambio",
-      name: "Filtros de recambio (pack de 6)",
-      subtitle: "Para unos 3–6 meses, según el agua y el número de gatos",
-      description: "Ficha de ejemplo para desarrollo. La compatibilidad exacta se indicará con el producto real.",
-    },
-  });
-  await db.variant.upsert({
-    where: { sku: "FF-FILTROS-6" },
-    update: {},
-    create: { productId: filters.id, sku: "FF-FILTROS-6", name: "Pack de 6", priceGrossCents: 1490, stock: 0, supplierId: supplier.id, supplierSku: "SIM-FILTER-6", supplierCostCents: 400, supplierShippingCents: 0 },
-  });
+  for (const p of PRODUCTS) {
+    const product = await db.product.upsert({
+      where: { slug: p.slug },
+      update: {},
+      create: { slug: p.slug, name: p.name, subtitle: p.subtitle, description: p.description, safetyInformation: p.safetyInformation },
+    });
+    await db.variant.upsert({ where: { sku: p.variant.sku }, update: {}, create: { ...p.variant, productId: product.id, stock: 0, supplierId: supplier.id } });
+    await db.landing.upsert({ where: { key: p.slug }, update: {}, create: { key: p.slug, productId: product.id, ...p.landing } });
+  }
 
-  const brush = await db.product.upsert({
-    where: { slug: "cepillo-limpieza-bomba" },
-    update: {},
-    create: { slug: "cepillo-limpieza-bomba", name: "Cepillo de limpieza para la bomba", subtitle: "Para quitar cal y restos del interior de la bomba", description: "Ficha de ejemplo para desarrollo." },
-  });
-  await db.variant.upsert({
-    where: { sku: "FF-CEPILLO" },
-    update: {},
-    create: { productId: brush.id, sku: "FF-CEPILLO", name: "Unidad", priceGrossCents: 590, stock: 0, supplierId: supplier.id, supplierSku: "SIM-BRUSH", supplierCostCents: 150, supplierShippingCents: 0 },
-  });
+  if (!(await db.landing.findFirst({ where: { active: true } }))) {
+    await db.landing.update({ where: { key: PRODUCTS[0].slug }, data: { active: true, activatedAt: new Date() } });
+  }
 
   const email = (process.env.ADMIN_EMAIL ?? "admin@example.com").toLowerCase();
   const password = process.env.ADMIN_PASSWORD ?? "";
@@ -69,7 +133,7 @@ async function main() {
   } else {
     console.warn("ADMIN_PASSWORD missing or shorter than 12 characters: admin user not created.");
   }
-  console.log("Seed done. Run the inventory sync from /admin/proveedores to load simulated stock.");
+  console.log("Seed done. Run `pnpm trends:review data/trend-reviews/2026-12-22.json` and sync stock from /admin/proveedores.");
 }
 
 main().finally(() => db.$disconnect());

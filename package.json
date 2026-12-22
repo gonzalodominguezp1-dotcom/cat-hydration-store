@@ -1,5 +1,5 @@
 {
-  "name": "cat-hydration-store",
+  "name": "trend-store",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -16,7 +16,8 @@
     "worker": "tsx src/server/jobs/worker.ts",
     "sync:inventory": "tsx scripts/sync-inventory.ts",
     "test:e2e": "playwright test",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "trends:review": "tsx scripts/trend-review.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

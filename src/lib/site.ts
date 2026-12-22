@@ -3,9 +3,9 @@
  * completed with real company data before launch (LSSI / Impressum).
  */
 export const site = {
-  name: "Fuente Felina",
+  name: "Novaly",
   provisionalName: true,
-  tagline: "Fuentes para gatos y sus recambios, explicadas con claridad",
+  tagline: "Productos que están triunfando, elegidos y explicados con claridad",
   url: process.env.APP_URL ?? "http://localhost:3000",
   locale: "es-ES",
   supportEmail: "soporte@example.com",
