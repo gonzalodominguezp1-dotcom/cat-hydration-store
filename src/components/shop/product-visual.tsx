@@ -7,7 +7,7 @@ import { Icon } from "./icons";
 export function ProductVisual({ icon, brand, size = "card" }: { icon?: string; brand?: string | null; size?: "card" | "large" }) {
   const large = size === "large";
   return (
-    <div className={`relative grid aspect-square place-items-center overflow-hidden rounded-md bg-ink-50`}>
+    <div className={`relative grid aspect-square place-items-center overflow-hidden rounded-md bg-[#edf2f9]`}>
       <Icon name={icon ?? "box"} className={`relative text-ink-300 ${large ? "h-2/5 w-2/5" : "h-1/2 w-1/2"}`} strokeWidth={large ? 0.6 : 0.75} />
       {brand && (
         <span className={`absolute left-3 top-3 font-semibold uppercase tracking-wider text-ink-500 ${large ? "text-xs" : "text-[10px]"}`}>{brand}</span>

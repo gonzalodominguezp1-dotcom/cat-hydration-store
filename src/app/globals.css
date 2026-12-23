@@ -25,6 +25,11 @@
   --color-ink-500: #6a7585;
   --color-ink-700: #364152;
   --color-ink-900: #0f1b2d;
+  --color-page: #e9eef5;
+  --color-navy-800: #12305e;
+  --color-navy-900: #0b1f3f;
+  --color-navy-950: #06142b;
+  --color-highlight: #ffc63d;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 

@@ -14,7 +14,7 @@ function Rail({ title, href, items, site }: { title: string; href: string; items
   const icon = (cat: string | null) => site.categories.find((c) => c.slug === cat)?.icon;
   return (
     <section className="mt-12">
-      <div className="flex items-end justify-between gap-4 border-b border-ink-100 pb-3">
+      <div className="flex items-end justify-between gap-4 border-b border-ink-200 pb-3">
         <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
         <Link href={href} className="text-sm font-medium text-accent hover:underline">Ver todo</Link>
       </div>
@@ -37,17 +37,17 @@ export function ShopHome({ site, landing, products }: { site: StoreConfig; landi
     <div className="mx-auto max-w-7xl px-4 pt-6">
       <div className="grid gap-4 lg:grid-cols-3">
         {landing && lp ? (
-          <section className="relative overflow-hidden rounded-xl bg-ink-900 text-white lg:col-span-2">
+          <section className="relative overflow-hidden rounded-xl bg-navy-800 text-white lg:col-span-2">
             <div className="grid h-full gap-6 p-6 sm:grid-cols-[1.15fr_1fr] sm:p-8">
               <div className="flex flex-col">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-sky-300">{landing.eyebrow}</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-highlight">{landing.eyebrow}</p>
                 <h1 className="mt-3 text-[28px] font-semibold leading-[1.15] tracking-tight sm:text-[34px]">{landing.headline}</h1>
                 <p className="mt-3 text-sm leading-relaxed text-white/70">{landing.subheadline}</p>
                 <div className="mt-auto pt-6">
                   <p className="text-xs text-white/60">{lp.name}</p>
                   {lp.variants[0] && <p className="num text-3xl font-semibold">{formatEur(lp.variants[0].priceGrossCents)}</p>}
                   <div className="mt-4 flex flex-wrap gap-2">
-                    <Link href={`/productos/${lp.slug}`} className="inline-flex h-10 items-center rounded-md bg-white px-4 text-sm font-semibold text-ink-900 hover:bg-ink-100">{landing.ctaLabel}</Link>
+                    <Link href={`/productos/${lp.slug}`} className="inline-flex h-10 items-center rounded-md bg-highlight px-4 text-sm font-semibold text-navy-950 hover:brightness-95">{landing.ctaLabel}</Link>
                     {wa && <a href={wa} target="_blank" rel="noreferrer" className="inline-flex h-10 items-center rounded-md border border-white/30 px-4 text-sm font-medium hover:bg-white/10">Lo quiero instalado</a>}
                   </div>
                 </div>
@@ -58,27 +58,27 @@ export function ShopHome({ site, landing, products }: { site: StoreConfig; landi
             </div>
           </section>
         ) : (
-          <section className="rounded-xl bg-ink-900 p-8 text-white lg:col-span-2">
+          <section className="rounded-xl bg-navy-800 p-8 text-white lg:col-span-2">
             <h1 className="text-3xl font-semibold">{site.tagline}</h1>
           </section>
         )}
         <div className="grid gap-4">
-          <Link href="/productos?categoria=sobremesa" className="group flex flex-col justify-between rounded-xl bg-accent-soft p-6">
+          <Link href="/productos?categoria=sobremesa" className="group flex flex-col justify-between rounded-xl bg-accent p-6 text-white">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-accent">Montado en Villaviciosa</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-highlight">Montado en Villaviciosa</p>
               <p className="mt-2 text-lg font-semibold leading-snug">Ordenadores montados y probados en nuestro taller</p>
-              <p className="mt-1 text-sm text-ink-500">Con Windows instalado, actualizados y listos para enchufar.</p>
+              <p className="mt-1 text-sm text-white/75">Con Windows instalado, actualizados y listos para enchufar.</p>
             </div>
-            <span className="mt-4 text-sm font-medium text-accent group-hover:underline">Ver ordenadores →</span>
+            <span className="mt-4 text-sm font-semibold group-hover:underline">Ver ordenadores →</span>
           </Link>
           {site.parentSite && (
-            <a href={site.parentSite.url} className="group flex flex-col justify-between rounded-xl border border-ink-100 p-6 hover:border-ink-300">
+            <a href={site.parentSite.url} className="group flex flex-col justify-between rounded-xl bg-highlight p-6 text-navy-950">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-500">Servicio técnico</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-navy-800">Servicio técnico</p>
                 <p className="mt-2 text-lg font-semibold leading-snug">¿Tu ordenador va lento o no arranca?</p>
-                <p className="mt-1 text-sm text-ink-500">Diagnóstico por 20 €, en casa o en remoto. A veces no hace falta comprar nada.</p>
+                <p className="mt-1 text-sm text-navy-900/75">Diagnóstico por 20 €, en casa o en remoto. A veces no hace falta comprar nada.</p>
               </div>
-              <span className="mt-4 text-sm font-medium text-accent group-hover:underline">Pedir cita →</span>
+              <span className="mt-4 text-sm font-semibold group-hover:underline">Pedir cita →</span>
             </a>
           )}
         </div>
@@ -90,14 +90,14 @@ export function ShopHome({ site, landing, products }: { site: StoreConfig; landi
         <h2 className="text-xl font-semibold tracking-tight">Categorías</h2>
         <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6">
           {site.categories.map((c) => (
-            <Link key={c.slug} href={`/productos?categoria=${c.slug}`} className="group flex flex-col items-center gap-2 rounded-lg border border-ink-100 px-2 py-4 text-center hover:border-accent">
+            <Link key={c.slug} href={`/productos?categoria=${c.slug}`} className="group flex flex-col items-center gap-2 rounded-lg bg-white px-2 py-4 text-center ring-1 ring-transparent hover:ring-accent">
               <Icon name={c.icon ?? "box"} className="h-8 w-8 text-ink-700 group-hover:text-accent" strokeWidth={1.25} />
               <span className="text-[13px] font-medium leading-tight">{c.name}</span>
             </Link>
           ))}
-          <Link href="/productos" className="flex flex-col items-center justify-center gap-1 rounded-lg bg-ink-50 px-2 py-4 text-center text-[13px] font-medium text-ink-700 hover:bg-ink-100">
+          <Link href="/productos" className="flex flex-col items-center justify-center gap-1 rounded-lg bg-navy-900 px-2 py-4 text-center text-[13px] font-medium text-white hover:bg-navy-800">
             Ver todo el catálogo
-            <span className="num text-xs font-normal text-ink-500">{products.length} productos</span>
+            <span className="num text-xs font-normal text-white/60">{products.length} productos</span>
           </Link>
         </div>
       </section>
@@ -107,7 +107,7 @@ export function ShopHome({ site, landing, products }: { site: StoreConfig; landi
       <Rail title="Monitores" href="/productos?categoria=monitores" items={byCat("monitores")} site={site} />
       <Rail title="Redes y Wi-Fi" href="/productos?categoria=redes-wifi" items={byCat("redes-wifi")} site={site} />
 
-      <section className="mt-14 grid gap-8 rounded-xl border border-ink-100 p-6 sm:p-8 lg:grid-cols-[1fr_1.2fr]">
+      <section className="mt-14 grid gap-8 rounded-xl bg-white p-6 sm:p-8 lg:grid-cols-[1fr_1.2fr]">
         <div>
           <h2 className="text-xl font-semibold tracking-tight">Una tienda con taller detrás</h2>
           <p className="mt-3 text-sm leading-relaxed text-ink-500">
@@ -131,11 +131,11 @@ export function ShopHome({ site, landing, products }: { site: StoreConfig; landi
       </section>
 
       {brands.length > 0 && (
-        <section className="mt-12 border-t border-ink-100 pt-8">
+        <section className="mt-12 border-t border-ink-200 pt-8">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-500">Marcas</p>
           <div className="mt-4 flex flex-wrap gap-x-8 gap-y-3">
             {brands.map((b) => (
-              <Link key={b} href={`/productos?marca=${encodeURIComponent(b)}`} className="text-lg font-semibold tracking-tight text-ink-300 hover:text-ink-900">{b}</Link>
+              <Link key={b} href={`/productos?marca=${encodeURIComponent(b)}`} className="text-lg font-semibold tracking-tight text-ink-500 hover:text-accent">{b}</Link>
             ))}
           </div>
         </section>

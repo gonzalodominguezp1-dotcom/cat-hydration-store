@@ -79,19 +79,19 @@ export function ShopCatalog({ site, products, params }: { site: StoreConfig; pro
         <div className="scrollbar-none flex max-w-full items-center gap-1 overflow-x-auto text-sm">
           <span className="mr-1 shrink-0 text-ink-500">Ordenar:</span>
           {SORTS.map((s) => (
-            <Link key={s.key} href={href({ orden: s.key || undefined })} className={`shrink-0 rounded px-2 py-1 ${(params.orden ?? "") === s.key ? "bg-ink-900 text-white" : "text-ink-700 hover:bg-ink-50"}`}>{s.label}</Link>
+            <Link key={s.key} href={href({ orden: s.key || undefined })} className={`shrink-0 rounded px-2 py-1 ${(params.orden ?? "") === s.key ? "bg-navy-900 text-white" : "text-ink-700 hover:bg-white"}`}>{s.label}</Link>
           ))}
         </div>
       </div>
 
       <div className="mt-4 lg:hidden">
         <div className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 text-sm">
-          <Link href={href({ categoria: undefined, marca: undefined })} className={`shrink-0 rounded-md border px-3 py-1.5 ${!params.categoria ? "border-ink-900 bg-ink-900 text-white" : "border-ink-200"}`}>Todo</Link>
+          <Link href={href({ categoria: undefined, marca: undefined })} className={`shrink-0 rounded-md border px-3 py-1.5 ${!params.categoria ? "border-navy-900 bg-navy-900 text-white" : "border-ink-200 bg-white"}`}>Todo</Link>
           {site.categories.map((c) => (
-            <Link key={c.slug} href={href({ categoria: c.slug, marca: undefined })} className={`shrink-0 rounded-md border px-3 py-1.5 ${params.categoria === c.slug ? "border-ink-900 bg-ink-900 text-white" : "border-ink-200"}`}>{c.name}</Link>
+            <Link key={c.slug} href={href({ categoria: c.slug, marca: undefined })} className={`shrink-0 rounded-md border px-3 py-1.5 ${params.categoria === c.slug ? "border-navy-900 bg-navy-900 text-white" : "border-ink-200 bg-white"}`}>{c.name}</Link>
           ))}
         </div>
-        <details className="mt-3 rounded-md border border-ink-200 text-sm">
+        <details className="mt-3 rounded-md border border-ink-200 bg-white text-sm">
           <summary className="cursor-pointer px-3 py-2 font-medium">Filtrar por marca y precio{params.marca || params.precio ? " (activos)" : ""}</summary>
           <div className="grid grid-cols-2 gap-4 border-t border-ink-100 p-3">
             {brands.length > 1 && (
@@ -109,7 +109,7 @@ export function ShopCatalog({ site, products, params }: { site: StoreConfig; pro
       </div>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[220px_1fr]">
-        <aside className="hidden space-y-6 text-sm lg:block">
+        <aside className="hidden space-y-6 self-start rounded-xl bg-white p-4 text-sm lg:block">
           <details open>
             <summary className="cursor-pointer list-none font-semibold text-ink-900 lg:cursor-default">Categorías</summary>
             <ul className="mt-2 space-y-0.5">
@@ -146,7 +146,7 @@ export function ShopCatalog({ site, products, params }: { site: StoreConfig; pro
               {items.map((p) => <ShopProductCard key={p.id} p={p} icon={icon(p.category)} />)}
             </div>
           ) : (
-            <div className="rounded-lg border border-dashed border-ink-200 p-10 text-center">
+            <div className="rounded-lg border border-dashed border-ink-300 bg-white p-10 text-center">
               <p className="font-medium">No hay productos con esos filtros.</p>
               <p className="mt-1 text-sm text-ink-500">Prueba otra búsqueda o <Link href="/productos" className="text-accent underline">mira todo el catálogo</Link>. Si buscas algo concreto, llámanos: también traemos bajo pedido.</p>
             </div>

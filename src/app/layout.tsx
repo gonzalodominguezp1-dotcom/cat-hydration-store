@@ -35,7 +35,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   if (site.layout === "shop") {
     return (
       <html lang="es" data-store={site.key} style={themeVars} className={plex.variable}>
-        <body className="shop antialiased min-h-screen flex flex-col bg-white text-ink-900">
+        <body className="shop antialiased min-h-screen flex flex-col bg-page text-ink-900">
           <ShopHeader site={site} />
           <main className="flex-1">{children}</main>
           <ShopFooter site={site} />

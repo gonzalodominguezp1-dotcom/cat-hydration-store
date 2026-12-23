@@ -24,7 +24,7 @@ export function ShopProductCard({ p, icon }: { p: ShopCardProduct; icon?: string
   const v = p.variants[0];
   const specs = parseSpecs(p.specs).slice(0, 3);
   return (
-    <article className="group flex w-full min-w-0 flex-col rounded-lg border border-ink-100 bg-white p-3 transition-colors hover:border-ink-300">
+    <article className="group flex w-full min-w-0 flex-col rounded-lg bg-white p-3 ring-1 ring-ink-100 transition-shadow hover:ring-accent">
       <Link href={`/productos/${p.slug}`} className="block">
         <ProductVisual icon={icon} brand={p.brand} />
         <h3 className="clamp-2 mt-3 min-h-[2.5rem] text-sm font-medium leading-5 text-ink-900 group-hover:text-accent">{p.name}</h3>

@@ -132,7 +132,7 @@ export const STORES: Record<StoreKey, StoreConfig> = {
       categories: ["redes-wifi", "hogar-airbnb", "almacenamiento", "sobremesa", "impresoras", "componentes"],
       whatsapp: "34667271021",
     },
-    theme: { background: "#ffffff", foreground: "#0f1b2d", muted: "#5a6577", accent: "#1a56db", accentSoft: "#eaf1fd", border: "#e3e7ee", accentStrong: "#1442a8" },
+    theme: { background: "#e9eef5", foreground: "#0f1b2d", muted: "#5a6577", accent: "#1a56db", accentSoft: "#eaf1fd", border: "#e3e7ee", accentStrong: "#1442a8" },
     seller: SELLER_PENDING,
   },
   prauverde: {

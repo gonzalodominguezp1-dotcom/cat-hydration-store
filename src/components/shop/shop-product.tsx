@@ -35,7 +35,7 @@ export function ShopProduct({ site, product, related }: { site: StoreConfig; pro
       </nav>
 
       <div className="mt-4 grid gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
-        <div>
+        <div className="rounded-xl bg-white p-3">
           <ProductVisual icon={category?.icon} brand={product.brand} size="large" />
         </div>
 
@@ -48,7 +48,7 @@ export function ShopProduct({ site, product, related }: { site: StoreConfig; pro
           {specs.length > 0 && (
             <ul className="mt-5 grid grid-cols-2 gap-2 text-sm">
               {specs.slice(0, 4).map((s) => (
-                <li key={s.k} className="rounded-md bg-ink-50 px-3 py-2">
+                <li key={s.k} className="rounded-md bg-white px-3 py-2">
                   <span className="block text-[11px] uppercase tracking-wide text-ink-500">{s.k}</span>
                   <span className="font-medium text-ink-900">{s.v}</span>
                 </li>
@@ -56,7 +56,7 @@ export function ShopProduct({ site, product, related }: { site: StoreConfig; pro
             </ul>
           )}
 
-          <div className="mt-6 rounded-lg border border-ink-100 p-5">
+          <div className="mt-6 rounded-lg bg-white p-5 ring-1 ring-ink-100">
             <div className="flex items-end justify-between gap-4">
               <div>
                 <p className="num text-[34px] font-semibold leading-none">{v ? formatEur(v.priceGrossCents) : "—"}</p>
@@ -73,19 +73,19 @@ export function ShopProduct({ site, product, related }: { site: StoreConfig; pro
           </div>
 
           {service && wa && (
-            <div className="mt-4 flex items-start gap-4 rounded-lg bg-accent-soft p-5">
-              <Icon name="wrench" className="mt-0.5 h-6 w-6 shrink-0 text-accent" />
+            <div className="mt-4 flex items-start gap-4 rounded-lg bg-navy-800 p-5 text-white">
+              <Icon name="wrench" className="mt-0.5 h-6 w-6 shrink-0 text-highlight" />
               <div className="text-sm">
                 <p className="font-semibold">{service.title}</p>
-                <p className="mt-1 text-ink-700">{service.text}</p>
-                <a href={wa} target="_blank" rel="noreferrer" className="mt-3 inline-flex h-9 items-center rounded-md bg-ink-900 px-3 font-medium text-white hover:bg-ink-700">Pedir precio con instalación</a>
+                <p className="mt-1 text-white/75">{service.text}</p>
+                <a href={wa} target="_blank" rel="noreferrer" className="mt-3 inline-flex h-9 items-center rounded-md bg-highlight px-3 font-semibold text-navy-950 hover:brightness-95">Pedir precio con instalación</a>
               </div>
             </div>
           )}
         </div>
       </div>
 
-      <div className="mt-12 grid gap-10 lg:grid-cols-[1.1fr_1fr] lg:gap-12">
+      <div className="mt-12 grid gap-10 rounded-xl bg-white p-6 lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:p-8">
         <section>
           <h2 className="text-lg font-semibold">Características</h2>
           {specs.length > 0 ? (
@@ -120,7 +120,7 @@ export function ShopProduct({ site, product, related }: { site: StoreConfig; pro
 
       {related.length > 0 && (
         <section className="mt-14">
-          <h2 className="border-b border-ink-100 pb-3 text-xl font-semibold tracking-tight">También en {category?.name ?? "la tienda"}</h2>
+          <h2 className="border-b border-ink-200 pb-3 text-xl font-semibold tracking-tight">También en {category?.name ?? "la tienda"}</h2>
           <div className="scrollbar-none -mx-4 mt-4 flex snap-x gap-3 overflow-x-auto px-4 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 xl:grid-cols-5">
             {related.slice(0, 5).map((p) => <div key={p.id} className="flex w-[46%] shrink-0 snap-start md:w-auto"><ShopProductCard p={p} icon={category?.icon} /></div>)}
           </div>
