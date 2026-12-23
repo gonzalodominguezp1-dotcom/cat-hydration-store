@@ -1,7 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import type { SeedProduct } from "./seed-types";
-import { ASTURTECH_CATALOG, ASTURTECH_PRODUCTS, PRAUVERDE_PRODUCTS } from "./seed-stores";
+import { ASTURTECH_CATALOG, ASTURTECH_PRODUCTS, ASTURTECH_REFERENCE, PRAUVERDE_PRODUCTS } from "./seed-stores";
 
 const db = new PrismaClient();
 
@@ -86,6 +86,8 @@ const NOVALY_PRODUCTS: Omit<SeedProduct, "storeKey">[] = [
 
 const PRODUCTS: SeedProduct[] = [
   ...NOVALY_PRODUCTS.map((p) => ({ ...p, storeKey: "novaly" })),
+  // Reference catalogue first: its TP-Link Deco landing is the AsturTech featured product.
+  ...ASTURTECH_REFERENCE,
   ...ASTURTECH_PRODUCTS,
   ...ASTURTECH_CATALOG,
   ...PRAUVERDE_PRODUCTS,
@@ -112,8 +114,8 @@ async function main() {
   for (const p of PRODUCTS) {
     const product = await db.product.upsert({
       where: { slug: p.slug },
-      update: { category: p.category ?? null, ...(p.active === false ? { active: false } : {}) },
-      create: { slug: p.slug, storeKey: p.storeKey, category: p.category, active: p.active ?? true, name: p.name, subtitle: p.subtitle, description: p.description, safetyInformation: p.safetyInformation },
+      update: { category: p.category ?? null, brand: p.brand ?? null, specs: p.specs ?? undefined, ...(p.active === false ? { active: false } : {}) },
+      create: { slug: p.slug, storeKey: p.storeKey, category: p.category, brand: p.brand, specs: p.specs, active: p.active ?? true, name: p.name, subtitle: p.subtitle, description: p.description, safetyInformation: p.safetyInformation },
     });
     const variant = await db.variant.upsert({ where: { sku: p.variant.sku }, update: {}, create: { ...p.variant, productId: product.id, stock: 0, supplierId: supplier.id } });
     const offers = [
@@ -135,8 +137,9 @@ async function main() {
 
   // First product of each store is its featured product until a trend review says otherwise.
   for (const storeKey of [...new Set(PRODUCTS.map((p) => p.storeKey))]) {
-    if (!(await db.landing.findFirst({ where: { storeKey, active: true } }))) {
+    if (!(await db.landing.findFirst({ where: { storeKey, active: true, product: { active: true } } }))) {
       const first = PRODUCTS.find((p) => p.storeKey === storeKey && p.landing && p.active !== false)!;
+      await db.landing.updateMany({ where: { storeKey, active: true }, data: { active: false } });
       await db.landing.update({ where: { key: first.slug }, data: { active: true, activatedAt: new Date() } });
     }
   }

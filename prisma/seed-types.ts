@@ -6,6 +6,9 @@ export type SeedProduct = {
   /** false = retired: kept for order history, hidden from the store. */
   active?: boolean;
   name: string;
+  brand?: string;
+  /** [{ k, v }] technical specs. */
+  specs?: { k: string; v: string }[];
   subtitle: string;
   description: string;
   safetyInformation?: string;

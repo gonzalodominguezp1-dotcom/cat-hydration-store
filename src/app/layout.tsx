@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import "./globals.css";
+import { IBM_Plex_Sans } from "next/font/google";
 import { getCurrentStore } from "@/server/storefront/current-store";
+import { ShopFooter, ShopHeader } from "@/components/shop/shop-chrome";
+
+const plex = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-plex", display: "swap" });
 
 export async function generateMetadata(): Promise<Metadata> {
   const site = await getCurrentStore();
@@ -25,7 +29,20 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     "--accent": t.accent,
     "--accent-soft": t.accentSoft,
     "--border": t.border,
+    "--accent-strong": t.accentStrong ?? t.accent,
   } as CSSProperties;
+
+  if (site.layout === "shop") {
+    return (
+      <html lang="es" data-store={site.key} style={themeVars} className={plex.variable}>
+        <body className="shop antialiased min-h-screen flex flex-col bg-white text-ink-900">
+          <ShopHeader site={site} />
+          <main className="flex-1">{children}</main>
+          <ShopFooter site={site} />
+        </body>
+      </html>
+    );
+  }
 
   return (
     <html lang="es" data-store={site.key} style={themeVars}>

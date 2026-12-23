@@ -10,7 +10,13 @@
 export const STORE_KEYS = ["novaly", "asturtech", "prauverde"] as const;
 export type StoreKey = (typeof STORE_KEYS)[number];
 
-export type StoreCategory = { slug: string; name: string; description: string };
+export type StoreCategory = {
+  slug: string;
+  name: string;
+  description: string;
+  /** Line icon for the "shop" layout (src/components/shop/icons.tsx). */
+  icon?: string;
+};
 
 /** A local service offered next to some products (e.g. installation at home). */
 export type LocalService = {
@@ -42,10 +48,14 @@ export type StoreConfig = {
   /** Short reasons to trust this store (home page). */
   promises: { title: string; text: string }[];
   catalogIntro: string;
+  /** "shop" = full IT-shop layout (search, category bar, filters); "simple" = one-product landing store. */
+  layout: "simple" | "shop";
+  /** Short service promises for the shop layout (header strip and footer). */
+  serviceStrip?: { title: string; text: string }[];
   /** Catalogue sections, in display order. Empty = flat catalogue. */
   categories: StoreCategory[];
   localService?: LocalService;
-  theme: { background: string; foreground: string; muted: string; accent: string; accentSoft: string; border: string };
+  theme: { background: string; foreground: string; muted: string; accent: string; accentSoft: string; border: string; accentStrong?: string };
   seller: { legalName: string; taxId: string; address: string };
 };
 
@@ -72,6 +82,7 @@ export const STORES: Record<StoreKey, StoreConfig> = {
     legalObject: "Este sitio ofrece la venta a distancia de productos de consumo a consumidores.",
     promises: [],
     catalogIntro: "Pocos productos, revisados cada semana según la demanda.",
+    layout: "simple",
     categories: [],
     theme: { background: "#fbfaf7", foreground: "#1f2421", muted: "#5f6b66", accent: "#1f6f78", accentSoft: "#e3f0f0", border: "#e4e1da" },
     seller: SELLER_PENDING,
@@ -95,21 +106,33 @@ export const STORES: Record<StoreKey, StoreConfig> = {
       { title: "Sin tecnicismos", text: "Te explicamos para qué sirve cada cosa y si te hace falta. Si dudas, llámanos antes de comprar." },
     ],
     catalogIntro: "Informática para casa, teletrabajo y pequeños negocios. Pocos modelos por sección, elegidos por relación calidad-precio y explicados sin tecnicismos.",
+    layout: "shop",
+    serviceStrip: [
+      { title: "Envío en 24/48 h", text: "A toda la península desde almacén en España" },
+      { title: "Te lo instalamos", text: "En Villaviciosa, Gijón y alrededores" },
+      { title: "3 años de garantía", text: "Y un técnico de aquí al teléfono" },
+      { title: "14 días para devolver", text: "Sin dar explicaciones" },
+    ],
     categories: [
-      { slug: "redes-wifi", name: "Redes y Wi-Fi", description: "Wi-Fi en toda la casa, PLC y cableado." },
-      { slug: "perifericos", name: "Teclados, ratones y webcams", description: "Para trabajar cómodo en casa o en la oficina." },
-      { slug: "portatil", name: "Accesorios para portátil", description: "Hubs, cargadores y soportes." },
-      { slug: "almacenamiento", name: "Almacenamiento y copias", description: "Cajas externas para reaprovechar discos y hacer copias de seguridad." },
-      { slug: "hogar-airbnb", name: "Hogar conectado y Airbnb", description: "Para casas, pisos turísticos y casas rurales." },
-      { slug: "mantenimiento", name: "Limpieza y mantenimiento", description: "Para que el equipo dure más." },
+      { slug: "portatiles", name: "Portátiles", description: "Para casa, estudios, oficina y gaming.", icon: "laptop" },
+      { slug: "sobremesa", name: "Ordenadores", description: "Sobremesa, mini PC y equipos montados en nuestro taller.", icon: "desktop" },
+      { slug: "monitores", name: "Monitores", description: "De 24\" para la oficina a QHD para jugar.", icon: "monitor" },
+      { slug: "componentes", name: "Componentes", description: "Procesadores, memoria, SSD, gráficas, placas y fuentes.", icon: "chip" },
+      { slug: "perifericos", name: "Periféricos", description: "Teclados, ratones, webcams, auriculares y altavoces.", icon: "keyboard" },
+      { slug: "redes-wifi", name: "Redes y Wi-Fi", description: "Mesh, routers, repetidores, PLC y switches.", icon: "wifi" },
+      { slug: "almacenamiento", name: "Almacenamiento", description: "Discos externos, pendrives, NAS y cajas externas.", icon: "drive" },
+      { slug: "impresoras", name: "Impresoras", description: "Tinta, depósitos recargables y láser.", icon: "printer" },
+      { slug: "portatil", name: "Accesorios", description: "Hubs, cargadores, soportes y cables.", icon: "plug" },
+      { slug: "hogar-airbnb", name: "Hogar y Airbnb", description: "Enchufes inteligentes, cajas de llaves y domótica sencilla.", icon: "home" },
+      { slug: "mantenimiento", name: "Limpieza", description: "Para que el equipo dure más.", icon: "spray" },
     ],
     localService: {
       title: "¿Te lo dejamos instalado?",
       text: "En Villaviciosa, Gijón y alrededores vamos a casa o a tu negocio y lo dejamos funcionando. Escríbenos por WhatsApp y te damos precio cerrado antes de comprar.",
-      categories: ["redes-wifi", "hogar-airbnb", "almacenamiento"],
+      categories: ["redes-wifi", "hogar-airbnb", "almacenamiento", "sobremesa", "impresoras", "componentes"],
       whatsapp: "34667271021",
     },
-    theme: { background: "#f6f9fd", foreground: "#14213d", muted: "#55627a", accent: "#1d5fd1", accentSoft: "#e4eefb", border: "#dde5f0" },
+    theme: { background: "#ffffff", foreground: "#0f1b2d", muted: "#5a6577", accent: "#1a56db", accentSoft: "#eaf1fd", border: "#e3e7ee", accentStrong: "#1442a8" },
     seller: SELLER_PENDING,
   },
   prauverde: {
@@ -131,6 +154,7 @@ export const STORES: Record<StoreKey, StoreConfig> = {
       { title: "Para el clima de aquí", text: "Elegimos pensando en el norte: humedad, hierba que crece todo el año y setos que no paran." },
     ],
     catalogIntro: "Herramientas y material de jardín, elegidos según la temporada.",
+    layout: "simple",
     categories: [],
     theme: { background: "#f8f7f2", foreground: "#1d2a20", muted: "#5b6a5e", accent: "#2f5d3a", accentSoft: "#e4ede2", border: "#e1e4da" },
     seller: SELLER_PENDING,

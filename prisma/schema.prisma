@@ -38,6 +38,8 @@ model Product {
   storeKey    String  @default("novaly")
   /// Category slug within the store (src/lib/stores.ts → categories). Null = uncategorised.
   category    String?
+  /// Technical specs shown on cards and the product page: [{ k, v }]. The first three are highlights.
+  specs       Json?
 
   // GPSR (Reg. EU 2023/988) information shown on the product page.
   manufacturerName      String?

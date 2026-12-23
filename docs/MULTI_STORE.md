@@ -68,3 +68,16 @@ principal.
 - Para un proveedor real (Infortisa, Megasur, Globomatik, DMI...) hay que escribir su adaptador en
   `src/server/suppliers/` y cargar sus ofertas. Pedidos reales siguen bloqueados con
   `ALLOW_REAL_SUPPLIER_ORDERS=false`.
+
+## Diseño de tienda de informática (23/12/2026)
+
+- `layout: "shop"` en `src/lib/stores.ts` activa el diseño completo (solo AsturTech): aviso de
+  tienda en pruebas, cabecera con buscador y teléfono, barra de categorías, portada con producto
+  principal (la landing activa sigue mandando), categorías, carriles de productos, filtros por
+  categoría/marca/precio, orden por precio, búsqueda (`/productos?q=`) y ficha con
+  características, instalación y seguridad del producto. Componentes en `src/components/shop/`.
+- Prau Verde y Novaly siguen con el diseño sencillo (`layout: "simple"`).
+- Catálogo de referencia (`src/server/suppliers/reference-catalog.ts`): 43 modelos habituales de
+  tiendas españolas con **precios orientativos** (23/12/2026) y **costes simulados**. Se sustituye
+  por las ofertas reales de los mayoristas (cruce por EAN) cuando haya cuentas.
+- Las fotos son un marcador con el dibujo de la categoría: las reales vendrán del feed del mayorista.

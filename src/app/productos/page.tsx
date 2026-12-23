@@ -3,10 +3,11 @@ import Link from "next/link";
 import { ProductCard } from "@/components/product-card";
 import { getActiveProducts } from "@/server/catalog/queries";
 import { getCurrentStore } from "@/server/storefront/current-store";
+import { ShopCatalog, type CatalogParams } from "@/components/shop/shop-catalog";
 
 export const dynamic = "force-dynamic";
 
-type Props = { searchParams: Promise<{ categoria?: string }> };
+type Props = { searchParams: Promise<CatalogParams> };
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const site = await getCurrentStore();
@@ -20,7 +21,12 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 export default async function Catalog({ searchParams }: Props) {
   const site = await getCurrentStore();
   const products = await getActiveProducts(site.key);
-  const { categoria } = await searchParams;
+  const params = await searchParams;
+  if (site.layout === "shop") {
+    const clean = Object.fromEntries(Object.entries(params).filter(([, v]) => typeof v === "string")) as CatalogParams;
+    return <ShopCatalog site={site} products={products} params={clean} />;
+  }
+  const { categoria } = params;
   const selected = site.categories.find((c) => c.slug === categoria);
   const chip = (active: boolean) => `rounded-full border px-3 py-1 text-sm ${active ? "border-accent bg-accent text-white" : "border-border bg-white"}`;
 

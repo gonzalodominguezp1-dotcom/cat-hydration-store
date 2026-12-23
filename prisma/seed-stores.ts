@@ -8,6 +8,7 @@
  * replace them with dated sources (docs/TREND_ROTATION.md).
  */
 import type { SeedProduct } from "./seed-types";
+import { REFERENCE_CATALOG, referenceSupplierTerms } from "../src/server/suppliers/reference-catalog";
 
 const PROVISIONAL = "Ficha provisional: medidas, materiales y certificados se publicarán cuando el proveedor los confirme y hayamos probado una muestra.";
 
@@ -15,6 +16,8 @@ export const ASTURTECH_PRODUCTS: SeedProduct[] = [
   {
     storeKey: "asturtech",
     category: "redes-wifi",
+    // Replaced by the branded TP-Link Deco X10 of the reference catalogue (2026-12-23).
+    active: false,
     slug: "kit-wifi-mesh-2-nodos",
     name: "Kit Wi-Fi mesh de 2 nodos",
     subtitle: "Wi-Fi en toda la casa, también en la planta de arriba y el fondo del pasillo",
@@ -167,8 +170,8 @@ export const ASTURTECH_CATALOG: SeedProduct[] = [
     "Dos adaptadores que llevan la conexión por la instalación eléctrica. Útil en casas con muros gruesos o varias plantas, cuando no se puede pasar cable.", 4990, 2400, 450, ELECTRIC),
   at("redes-wifi", "adaptador-wifi-usb-doble-banda", "Adaptador Wi-Fi USB de doble banda", "Para ordenadores de sobremesa sin Wi-Fi o con una antena vieja",
     "Se conecta a un USB y añade Wi-Fi de 2,4 y 5 GHz. Te decimos si tu ordenador necesita driver.", 2290, 600, 300),
-  at("perifericos", "teclado-raton-inalambricos", "Teclado y ratón inalámbricos", "Conjunto silencioso con un solo receptor USB",
-    "Teclado en español con ñ y ratón a juego. Pilas incluidas (pendiente de confirmar).", 2990, 1000, 450),
+  { ...at("perifericos", "teclado-raton-inalambricos", "Teclado y ratón inalámbricos", "Conjunto silencioso con un solo receptor USB",
+    "Teclado en español con ñ y ratón a juego. Pilas incluidas (pendiente de confirmar).", 2990, 1000, 450), active: false }, // duplicate of Logitech MK270
   at("perifericos", "raton-vertical-ergonomico", "Ratón vertical ergonómico", "La mano en posición natural para quien pasa muchas horas con el ordenador",
     "Ratón inalámbrico vertical. Cuesta un par de días acostumbrarse; después, no vuelves al normal.", 2490, 700, 300),
   at("perifericos", "webcam-full-hd", "Webcam Full HD con micrófono", "Para videollamadas de trabajo y clases",
@@ -302,3 +305,27 @@ export const PRAUVERDE_PRODUCTS: SeedProduct[] = [
     },
   },
 ];
+
+const MESH_LANDING = ASTURTECH_PRODUCTS[0].landing!;
+
+/**
+ * Reference catalogue of a typical Spanish IT shop (models and orientative
+ * prices), to preview the store until the wholesaler feeds are connected.
+ */
+export const ASTURTECH_REFERENCE: SeedProduct[] = REFERENCE_CATALOG.map((item) => {
+  const t = referenceSupplierTerms(item);
+  return {
+    storeKey: "asturtech",
+    category: item.category,
+    slug: item.slug,
+    brand: item.brand,
+    name: item.name,
+    subtitle: item.subtitle,
+    specs: item.specs.map(([k, v]) => ({ k, v })),
+    description: `${item.subtitle}.\n\nFicha de referencia: el modelo, el precio y la disponibilidad se confirmarán con el catálogo del mayorista.`,
+    variant: { sku: `AT-${item.slug.toUpperCase()}`.slice(0, 60), name: "Unidad", priceGrossCents: t.priceGrossCents, supplierSku: t.supplierSku, supplierCostCents: t.costCents, supplierShippingCents: t.shippingCents },
+    ...(item.slug === "tp-link-deco-x10-2-pack"
+      ? { landing: { ...MESH_LANDING, eyebrow: "Wi-Fi en toda la casa", headline: "Wi-Fi que llega a todas las habitaciones. Y te lo dejamos instalado.", ctaLabel: "Ver el TP-Link Deco X10" } }
+      : {}),
+  };
+});

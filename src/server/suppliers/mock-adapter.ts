@@ -1,3 +1,4 @@
+import { REFERENCE_CATALOG, referenceSupplierTerms } from "./reference-catalog";
 import type {
   SupplierAdapter,
   SupplierOrderRequest,
@@ -50,6 +51,11 @@ export class MockSupplierAdapter implements SupplierAdapter {
     // "Proveedor simulado B": second source for some products (backup / cheaper).
     { supplierSku: "SIMB-MESH-WIFI-2", name: "[SIMULADO B] Kit Wi-Fi mesh 2 nodos", costCents: 4350, shippingCents: 450, stock: 40 },
     { supplierSku: "SIMB-HUB-USBC-7", name: "[SIMULADO B] Hub USB-C 7 en 1", costCents: 1050, shippingCents: 350, stock: 60 },
+    // AsturTech reference catalogue (simulated terms, see reference-catalog.ts).
+    ...REFERENCE_CATALOG.map((item) => {
+      const t = referenceSupplierTerms(item);
+      return { supplierSku: t.supplierSku, name: `[SIMULADO] ${item.name}`, costCents: t.costCents, shippingCents: t.shippingCents, stock: t.stock };
+    }),
   ];
 
   /** Test hooks to simulate supplier behaviour. */

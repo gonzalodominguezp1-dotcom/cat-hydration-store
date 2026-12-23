@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/add-to-cart";
-import { getProductBySlug } from "@/server/catalog/queries";
+import { getActiveProducts, getProductBySlug } from "@/server/catalog/queries";
+import { ShopProduct } from "@/components/shop/shop-product";
 import { formatEur } from "@/server/checkout/pricing";
 import { getCurrentStore } from "@/server/storefront/current-store";
 
@@ -26,24 +27,19 @@ export default async function ProductPage({ params }: Props) {
   const product = await getProductBySlug((await params).slug, site.key);
   if (!product) notFound();
 
+  if (site.layout === "shop") {
+    const related = (await getActiveProducts(site.key)).filter((p) => p.category === product.category && p.id !== product.id);
+    return (
+      <>
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd(product, site.url)) }} />
+        <ShopProduct site={site} product={product} related={related} />
+      </>
+    );
+  }
   const category = site.categories.find((c) => c.slug === product.category);
   const service = site.localService && product.category && site.localService.categories.includes(product.category) ? site.localService : null;
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    name: product.name,
-    description: product.description,
-    brand: product.brand ? { "@type": "Brand", name: product.brand } : undefined,
-    offers: product.variants.map((v) => ({
-      "@type": "Offer",
-      sku: v.sku,
-      price: (v.priceGrossCents / 100).toFixed(2),
-      priceCurrency: "EUR",
-      availability: v.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      url: `${site.url}/productos/${product.slug}`,
-    })),
-  };
+  const jsonLd = productJsonLd(product, site.url);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
@@ -100,4 +96,22 @@ export default async function ProductPage({ params }: Props) {
     </div>
     </div>
   );
+}
+
+function productJsonLd(product: NonNullable<Awaited<ReturnType<typeof getProductBySlug>>>, siteUrl: string) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.description,
+    brand: product.brand ? { "@type": "Brand", name: product.brand } : undefined,
+    offers: product.variants.map((v) => ({
+      "@type": "Offer",
+      sku: v.sku,
+      price: (v.priceGrossCents / 100).toFixed(2),
+      priceCurrency: "EUR",
+      availability: v.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      url: `${siteUrl}/productos/${product.slug}`,
+    })),
+  };
 }

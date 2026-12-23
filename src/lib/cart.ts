@@ -19,12 +19,19 @@ export function readCart(): CartLine[] {
   }
 }
 
+export const CART_EVENT = "cart:changed";
+
 export function writeCart(lines: CartLine[]) {
   try {
     localStorage.setItem(cartKey(), JSON.stringify(lines));
   } catch {
     // Storage unavailable (private mode): the cart lives only in memory.
   }
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(CART_EVENT));
+}
+
+export function cartCount(): number {
+  return readCart().reduce((s, l) => s + l.quantity, 0);
 }
 
 export function addToCart(variantId: string, quantity: number) {

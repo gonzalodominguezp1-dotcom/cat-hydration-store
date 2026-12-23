@@ -4,6 +4,7 @@ import { getActiveProducts } from "@/server/catalog/queries";
 import { formatEur, FREE_SHIPPING_FROM_CENTS } from "@/server/checkout/pricing";
 import { getActiveLanding, parseBenefits, parseFaq } from "@/server/storefront/landing";
 import { getCurrentStore } from "@/server/storefront/current-store";
+import { ShopHome } from "@/components/shop/shop-home";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,7 @@ const defaultPromises = [
 export default async function Home() {
   const site = await getCurrentStore();
   const [landing, products] = await Promise.all([getActiveLanding(site.key), getActiveProducts(site.key)]);
+  if (site.layout === "shop") return <ShopHome site={site} landing={landing} products={products} />;
   const promises = [...site.promises, ...defaultPromises].slice(0, 3);
   const product = landing?.product;
   const benefits = parseBenefits(landing?.benefits);
