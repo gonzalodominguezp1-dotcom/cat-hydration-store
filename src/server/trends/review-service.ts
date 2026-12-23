@@ -23,7 +23,8 @@ export async function runTrendReview(file: ReviewFile, opts: { autoSwap?: boolea
   const scored = file.candidates
     .map((c) => scoreCandidate(c, file.weekOf))
     .sort((a, b) => Number(!!a.rejectedReason) - Number(!!b.rejectedReason) || b.score - a.score);
-  const active = await getActiveLanding();
+  const storeKey = file.store;
+  const active = await getActiveLanding(storeKey);
   const currentSlug = active?.product.slug ?? null;
   const recommendation = recommend(scored, currentSlug);
   const recommended = recommendation.slug ? scored.find((s) => s.slug === recommendation.slug) : undefined;
@@ -31,15 +32,15 @@ export async function runTrendReview(file: ReviewFile, opts: { autoSwap?: boolea
   const review = await db.$transaction(async (tx) => {
     const weekOf = new Date(`${file.weekOf}T00:00:00Z`);
     const r = await tx.trendReview.upsert({
-      where: { weekOf },
-      create: { weekOf, summary: file.summary, recommendation: recommendation.reason, recommendedSlug: recommended?.slug ?? null },
+      where: { storeKey_weekOf: { storeKey, weekOf } },
+      create: { storeKey, weekOf, summary: file.summary, recommendation: recommendation.reason, recommendedSlug: recommended?.slug ?? null },
       update: { summary: file.summary, recommendation: recommendation.reason, recommendedSlug: recommended?.slug ?? null },
     });
     await tx.trendReviewEntry.deleteMany({ where: { reviewId: r.id } });
     for (const s of scored) {
       const cand = await tx.trendCandidate.upsert({
         where: { slug: s.slug },
-        create: { slug: s.slug, name: s.name, category: s.category, risks: s.risks, productSlug: s.productSlug },
+        create: { slug: s.slug, storeKey, name: s.name, category: s.category, risks: s.risks, productSlug: s.productSlug },
         update: { name: s.name, category: s.category, risks: s.risks, productSlug: s.productSlug ?? undefined },
       });
       await tx.trendReviewEntry.create({
@@ -58,13 +59,13 @@ export async function runTrendReview(file: ReviewFile, opts: { autoSwap?: boolea
         },
       });
     }
-    if (currentSlug) await tx.trendCandidate.updateMany({ where: { productSlug: currentSlug }, data: { status: "ACTIVE" } });
+    if (currentSlug) await tx.trendCandidate.updateMany({ where: { storeKey, productSlug: currentSlug }, data: { status: "ACTIVE" } });
     return r;
   });
 
   let swapped = false;
   if (recommendation.action === "swap" && opts.autoSwap && recommended?.productSlug) {
-    const landing = await db.landing.findFirst({ where: { product: { slug: recommended.productSlug } }, orderBy: { updatedAt: "desc" } });
+    const landing = await db.landing.findFirst({ where: { storeKey, product: { slug: recommended.productSlug, storeKey } }, orderBy: { updatedAt: "desc" } });
     if (landing) {
       await activateLanding(landing.id);
       swapped = true;
@@ -76,7 +77,7 @@ export async function runTrendReview(file: ReviewFile, opts: { autoSwap?: boolea
 
 export function renderReport(file: ReviewFile, scored: ScoredCandidate[], rec: Recommendation, currentSlug: string | null, swapped: boolean): string {
   const lines = [
-    `# Revisión de tendencias – semana del ${file.weekOf}`,
+    `# Revisión de tendencias – ${file.store} – semana del ${file.weekOf}`,
     "",
     file.summary,
     "",

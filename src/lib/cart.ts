@@ -3,11 +3,15 @@ export interface CartLine {
   quantity: number;
 }
 
-const KEY = "cart:v1";
+/** One cart per store front (matters when several stores share an origin, e.g. local previews). */
+function cartKey() {
+  const store = typeof document !== "undefined" ? document.documentElement.dataset.store : undefined;
+  return store && store !== "novaly" ? `cart:v1:${store}` : "cart:v1";
+}
 
 export function readCart(): CartLine[] {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(cartKey());
     const parsed = raw ? (JSON.parse(raw) as CartLine[]) : [];
     return Array.isArray(parsed) ? parsed.filter((l) => typeof l.variantId === "string" && l.quantity > 0) : [];
   } catch {
@@ -15,12 +19,19 @@ export function readCart(): CartLine[] {
   }
 }
 
+export const CART_EVENT = "cart:changed";
+
 export function writeCart(lines: CartLine[]) {
   try {
-    localStorage.setItem(KEY, JSON.stringify(lines));
+    localStorage.setItem(cartKey(), JSON.stringify(lines));
   } catch {
     // Storage unavailable (private mode): the cart lives only in memory.
   }
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(CART_EVENT));
+}
+
+export function cartCount(): number {
+  return readCart().reduce((s, l) => s + l.quantity, 0);
 }
 
 export function addToCart(variantId: string, quantity: number) {

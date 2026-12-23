@@ -5,6 +5,7 @@ import { enqueueJob } from "../jobs/queue";
 import { transitionOrder } from "../orders/transition";
 import { getSupplierAdapter } from "./registry";
 import type { SupplierOrderResult } from "./types";
+import { pickBestOffer } from "./offer-selection";
 
 export class RetryableSupplierError extends Error {}
 
@@ -16,7 +17,7 @@ export class RetryableSupplierError extends Error {}
 export async function submitSupplierOrder(orderId: string): Promise<void> {
   const order = await db.order.findUnique({
     where: { id: orderId },
-    include: { items: { include: { variant: { include: { supplier: true } } } } },
+    include: { items: { include: { variant: { include: { offers: { include: { supplier: true } } } } } } },
   });
   if (!order) throw new Error(`Order ${orderId} not found`);
 
@@ -27,15 +28,33 @@ export async function submitSupplierOrder(orderId: string): Promise<void> {
     return;
   }
 
-  const bySupplier = new Map<string, typeof order.items>();
+  // Each line goes to the cheapest supplier with enough stock (others are backup).
+  // The choice is stored on the line the first time, so a retry never switches supplier.
   for (const item of order.items) {
-    const list = bySupplier.get(item.variant.supplierId) ?? [];
-    list.push(item);
-    bySupplier.set(item.variant.supplierId, list);
+    if (item.supplierId) continue;
+    const best = pickBestOffer(item.variant.offers, item.quantity);
+    const supplierId = best?.supplierId ?? item.variant.supplierId;
+    await db.orderItem.update({
+      where: { id: item.id },
+      data: { supplierId, ...(best ? { unitCostCents: best.costCents, unitShippingCents: best.shippingCents } : {}) },
+    });
+    item.supplierId = supplierId;
   }
 
-  for (const [supplierId, items] of bySupplier) {
-    const supplier = items[0].variant.supplier;
+  const bySupplier = new Map<string, { supplierSku: string; quantity: number }[]>();
+  const supplierById = new Map<string, { name: string; adapterKey: string }>();
+  for (const item of order.items) {
+    const supplierId = item.supplierId!;
+    const offer = item.variant.offers.find((o) => o.supplierId === supplierId);
+    const supplier = offer?.supplier ?? (await db.supplier.findUniqueOrThrow({ where: { id: supplierId } }));
+    supplierById.set(supplierId, supplier);
+    const list = bySupplier.get(supplierId) ?? [];
+    list.push({ supplierSku: offer?.supplierSku ?? item.variant.supplierSku, quantity: item.quantity });
+    bySupplier.set(supplierId, list);
+  }
+
+  for (const [supplierId, lines] of bySupplier) {
+    const supplier = supplierById.get(supplierId)!;
     const adapter = getSupplierAdapter(supplier.adapterKey);
 
     const so = await db.supplierOrder.upsert({
@@ -58,8 +77,6 @@ export async function submitSupplierOrder(orderId: string): Promise<void> {
       });
       return;
     }
-
-    const lines = items.map((i) => ({ supplierSku: i.variant.supplierSku, quantity: i.quantity }));
 
     // Stock check right before submitting.
     const stock = await adapter.fetchStock(lines.map((l) => l.supplierSku), order.country);

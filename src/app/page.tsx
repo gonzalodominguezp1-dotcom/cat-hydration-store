@@ -3,17 +3,19 @@ import Link from "next/link";
 import { getActiveProducts } from "@/server/catalog/queries";
 import { formatEur, FREE_SHIPPING_FROM_CENTS } from "@/server/checkout/pricing";
 import { getActiveLanding, parseBenefits, parseFaq } from "@/server/storefront/landing";
-import { site } from "@/lib/site";
+import { getCurrentStore } from "@/server/storefront/current-store";
+import { ShopHome } from "@/components/shop/shop-home";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const landing = await getActiveLanding();
+  const site = await getCurrentStore();
+  const landing = await getActiveLanding(site.key);
   if (!landing) return {};
   return { title: { absolute: `${landing.seoTitle} · ${site.name}` }, description: landing.seoDescription };
 }
 
-const promises = [
+const defaultPromises = [
   { title: "Precio final claro", text: `IVA incluido y envío gratis desde ${formatEur(FREE_SHIPPING_FROM_CENTS)}. Sin descuentos inflados ni cuentas atrás.` },
   { title: "14 días para devolver", text: "Desiste sin dar explicaciones y con garantía legal de 3 años." },
   { title: "Pago seguro", text: "Pagas en la página de la pasarela; no guardamos los datos de tu tarjeta." },
@@ -25,7 +27,10 @@ const promises = [
  * (admin: /admin/escaparate, or the weekly trend review).
  */
 export default async function Home() {
-  const [landing, products] = await Promise.all([getActiveLanding(), getActiveProducts()]);
+  const site = await getCurrentStore();
+  const [landing, products] = await Promise.all([getActiveLanding(site.key), getActiveProducts(site.key)]);
+  if (site.layout === "shop") return <ShopHome site={site} landing={landing} products={products} />;
+  const promises = [...site.promises, ...defaultPromises].slice(0, 3);
   const product = landing?.product;
   const benefits = parseBenefits(landing?.benefits);
   const faq = parseFaq(landing?.faq);
@@ -91,9 +96,27 @@ export default async function Home() {
         </section>
       )}
 
-      {others.length > 0 && (
+      {site.categories.length > 0 && (
         <section className="mt-14">
-          <h2 className="text-xl font-semibold">También está funcionando</h2>
+          <h2 className="text-xl font-semibold">Compra por sección</h2>
+          <div className="mt-4 grid gap-3 grid-cols-2 sm:grid-cols-3">
+            {site.categories.map((c) => {
+              const count = products.filter((p) => p.category === c.slug).length;
+              return (
+                <Link key={c.slug} href={`/productos?categoria=${c.slug}`} className="rounded-xl border border-border bg-white p-4 hover:border-accent">
+                  <p className="font-medium">{c.name}</p>
+                  <p className="mt-1 text-xs text-muted">{c.description}</p>
+                  <p className="mt-2 text-xs text-accent">{count} {count === 1 ? "producto" : "productos"}</p>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {others.length > 0 && site.categories.length === 0 && (
+        <section className="mt-14">
+          <h2 className="text-xl font-semibold">{site.parentSite ? "Más productos que recomendamos" : "También está funcionando"}</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             {others.map((p) => (
               <Link key={p.id} href={`/productos/${p.slug}`} className="rounded-xl border border-border bg-white p-5 hover:border-accent">

@@ -1,7 +1,10 @@
 import type { MetadataRoute } from "next";
-import { site } from "@/lib/site";
+import { getCurrentStore } from "@/server/storefront/current-store";
 
-export default function robots(): MetadataRoute.Robots {
+export const dynamic = "force-dynamic";
+
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const site = await getCurrentStore();
   return {
     rules: [{ userAgent: "*", allow: "/", disallow: ["/admin", "/api", "/carrito", "/pedido", "/seguimiento"] }],
     sitemap: `${site.url}/sitemap.xml`,

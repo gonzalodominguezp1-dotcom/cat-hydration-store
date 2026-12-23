@@ -2,10 +2,11 @@ import { NextResponse } from "next/server";
 import { ZodError } from "zod";
 import { CheckoutError, startCheckout } from "@/server/checkout/checkout-service";
 import { logger } from "@/server/logger";
+import { getCheckoutContext } from "@/server/storefront/current-store";
 
 export async function POST(req: Request) {
   try {
-    const result = await startCheckout(await req.json());
+    const result = await startCheckout(await req.json(), await getCheckoutContext());
     return NextResponse.json({ redirectUrl: result.redirectUrl });
   } catch (e) {
     if (e instanceof ZodError) {

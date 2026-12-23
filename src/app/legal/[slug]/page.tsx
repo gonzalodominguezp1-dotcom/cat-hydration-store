@@ -1,20 +1,20 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { LEGAL_PAGES } from "@/lib/legal-pages";
+import { legalPages } from "@/lib/legal-pages";
+import { getCurrentStore } from "@/server/storefront/current-store";
 
 type Props = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return Object.keys(LEGAL_PAGES).map((slug) => ({ slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const page = LEGAL_PAGES[(await params).slug];
-  return page ? { title: page.title, alternates: { canonical: `/legal/${(await params).slug}` } } : {};
+  const { slug } = await params;
+  const page = legalPages(await getCurrentStore())[slug];
+  return page ? { title: page.title, alternates: { canonical: `/legal/${slug}` } } : {};
 }
 
 export default async function LegalPage({ params }: Props) {
-  const page = LEGAL_PAGES[(await params).slug];
+  const page = legalPages(await getCurrentStore())[(await params).slug];
   if (!page) notFound();
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">

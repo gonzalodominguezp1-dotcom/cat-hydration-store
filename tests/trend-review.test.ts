@@ -9,10 +9,10 @@ import { resetDb } from "./helpers";
 
 beforeEach(resetDb);
 
-async function landingFor(slug: string) {
-  const product = await db.product.create({ data: { slug, name: slug, description: "x" } });
+async function landingFor(slug: string, storeKey = "novaly") {
+  const product = await db.product.create({ data: { slug, name: slug, description: "x", storeKey } });
   return db.landing.create({
-    data: { key: slug, productId: product.id, eyebrow: "e", headline: "h", subheadline: "s", benefits: [], faq: [], seoTitle: "t", seoDescription: "d" },
+    data: { key: slug, storeKey, productId: product.id, eyebrow: "e", headline: "h", subheadline: "s", benefits: [], faq: [], seoTitle: "t", seoDescription: "d" },
   });
 }
 
@@ -26,7 +26,22 @@ describe("landing rotation", () => {
     await activateLanding(a.id);
     await activateLanding(b.id);
     expect(await db.landing.count({ where: { active: true } })).toBe(1);
-    expect((await getActiveLanding())?.product.slug).toBe("b");
+    expect((await getActiveLanding("novaly"))?.product.slug).toBe("b");
+  });
+
+  it("keeps one active landing per store without touching the other stores", async () => {
+    const a = await landingFor("a");
+    const wifi = await landingFor("wifi", "asturtech");
+    const ssd = await landingFor("ssd", "asturtech");
+    const pruner = await landingFor("tijera", "prauverde");
+    await activateLanding(a.id);
+    await activateLanding(wifi.id);
+    await activateLanding(pruner.id);
+    await activateLanding(ssd.id);
+    expect(await db.landing.count({ where: { active: true } })).toBe(3);
+    expect((await getActiveLanding("novaly"))?.id).toBe(a.id);
+    expect((await getActiveLanding("asturtech"))?.id).toBe(ssd.id);
+    expect((await getActiveLanding("prauverde"))?.id).toBe(pruner.id);
   });
 });
 
@@ -51,10 +66,10 @@ describe("weekly trend review", () => {
     file.candidates[0].ratings = { demand: 5, momentum: 5, euSupply: 5, regulatoryRisk: 0, competition: 1, returnRisk: 0 };
     const dry = await runTrendReview(file);
     expect(dry.recommendation.action).toBe("swap");
-    expect((await getActiveLanding())?.id).toBe(board.id);
+    expect((await getActiveLanding("novaly"))?.id).toBe(board.id);
     const live = await runTrendReview(file, { autoSwap: true });
     expect(live.swapped).toBe(true);
-    expect((await getActiveLanding())?.id).toBe(massager.id);
+    expect((await getActiveLanding("novaly"))?.id).toBe(massager.id);
     expect(await db.trendReview.count()).toBe(1);
     expect((await db.trendCandidate.findUniqueOrThrow({ where: { slug: "masajeador-cervical-calor" } })).status).toBe("ACTIVE");
   });

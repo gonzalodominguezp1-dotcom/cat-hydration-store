@@ -1,5 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import type { SeedProduct } from "./seed-types";
+import { ASTURTECH_CATALOG, ASTURTECH_PRODUCTS, ASTURTECH_REFERENCE, PRAUVERDE_PRODUCTS } from "./seed-stores";
 
 const db = new PrismaClient();
 
@@ -8,26 +10,7 @@ const db = new PrismaClient();
  * (data/trend-reviews/2026-12-22.json). They are linked to the SIMULATED
  * supplier; costs are ESTIMATES, not supplier quotes.
  */
-type SeedProduct = {
-  slug: string;
-  name: string;
-  subtitle: string;
-  description: string;
-  safetyInformation?: string;
-  variant: { sku: string; name: string; priceGrossCents: number; supplierSku: string; supplierCostCents: number; supplierShippingCents: number };
-  landing: {
-    eyebrow: string;
-    headline: string;
-    subheadline: string;
-    ctaLabel: string;
-    benefits: { title: string; text: string }[];
-    faq: { q: string; a: string }[];
-    seoTitle: string;
-    seoDescription: string;
-  };
-};
-
-const PRODUCTS: SeedProduct[] = [
+const NOVALY_PRODUCTS: Omit<SeedProduct, "storeKey">[] = [
   {
     slug: "masajeador-cervical-calor",
     name: "Masajeador cervical y de hombros con calor",
@@ -101,6 +84,15 @@ const PRODUCTS: SeedProduct[] = [
   },
 ];
 
+const PRODUCTS: SeedProduct[] = [
+  ...NOVALY_PRODUCTS.map((p) => ({ ...p, storeKey: "novaly" })),
+  // Reference catalogue first: its TP-Link Deco landing is the AsturTech featured product.
+  ...ASTURTECH_REFERENCE,
+  ...ASTURTECH_PRODUCTS,
+  ...ASTURTECH_CATALOG,
+  ...PRAUVERDE_PRODUCTS,
+];
+
 async function main() {
   const supplier = await db.supplier.upsert({
     where: { code: "sim" },
@@ -108,21 +100,48 @@ async function main() {
     update: {},
   });
 
+  // Second simulated supplier, to exercise "cheapest offer wins, the other is backup".
+  const supplierB = await db.supplier.upsert({
+    where: { code: "sim-b" },
+    create: { code: "sim-b", name: "Proveedor simulado B", adapterKey: "mock", isSimulated: true },
+    update: {},
+  });
+  const suppliersByCode: Record<string, string> = { sim: supplier.id, "sim-b": supplierB.id };
+
   // Previous niche (cat fountains): keep rows for order history but hide them.
   await db.product.updateMany({ where: { slug: { in: ["fuente-acero-2-5-l", "filtros-recambio", "cepillo-limpieza-bomba"] } }, data: { active: false } });
 
   for (const p of PRODUCTS) {
     const product = await db.product.upsert({
       where: { slug: p.slug },
-      update: {},
-      create: { slug: p.slug, name: p.name, subtitle: p.subtitle, description: p.description, safetyInformation: p.safetyInformation },
+      update: { category: p.category ?? null, brand: p.brand ?? null, specs: p.specs ?? undefined, ...(p.active === false ? { active: false } : {}) },
+      create: { slug: p.slug, storeKey: p.storeKey, category: p.category, brand: p.brand, specs: p.specs, active: p.active ?? true, name: p.name, subtitle: p.subtitle, description: p.description, safetyInformation: p.safetyInformation },
     });
-    await db.variant.upsert({ where: { sku: p.variant.sku }, update: {}, create: { ...p.variant, productId: product.id, stock: 0, supplierId: supplier.id } });
-    await db.landing.upsert({ where: { key: p.slug }, update: {}, create: { key: p.slug, productId: product.id, ...p.landing } });
+    const variant = await db.variant.upsert({ where: { sku: p.variant.sku }, update: {}, create: { ...p.variant, productId: product.id, stock: 0, supplierId: supplier.id } });
+    const offers = [
+      { supplierCode: "sim", supplierSku: p.variant.supplierSku, costCents: p.variant.supplierCostCents, shippingCents: p.variant.supplierShippingCents },
+      ...(p.backupOffers ?? []),
+    ];
+    for (const o of offers) {
+      const supplierId = suppliersByCode[o.supplierCode];
+      await db.supplierOffer.upsert({
+        where: { variantId_supplierId: { variantId: variant.id, supplierId } },
+        update: {},
+        create: { variantId: variant.id, supplierId, supplierSku: o.supplierSku, costCents: o.costCents, shippingCents: o.shippingCents },
+      });
+    }
+    if (p.landing) {
+      await db.landing.upsert({ where: { key: p.slug }, update: {}, create: { key: p.slug, storeKey: p.storeKey, productId: product.id, ...p.landing } });
+    }
   }
 
-  if (!(await db.landing.findFirst({ where: { active: true } }))) {
-    await db.landing.update({ where: { key: PRODUCTS[0].slug }, data: { active: true, activatedAt: new Date() } });
+  // First product of each store is its featured product until a trend review says otherwise.
+  for (const storeKey of [...new Set(PRODUCTS.map((p) => p.storeKey))]) {
+    if (!(await db.landing.findFirst({ where: { storeKey, active: true, product: { active: true } } }))) {
+      const first = PRODUCTS.find((p) => p.storeKey === storeKey && p.landing && p.active !== false)!;
+      await db.landing.updateMany({ where: { storeKey, active: true }, data: { active: false } });
+      await db.landing.update({ where: { key: first.slug }, data: { active: true, activatedAt: new Date() } });
+    }
   }
 
   const email = (process.env.ADMIN_EMAIL ?? "admin@example.com").toLowerCase();

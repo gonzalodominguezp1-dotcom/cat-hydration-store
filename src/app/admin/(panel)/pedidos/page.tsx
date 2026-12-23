@@ -1,3 +1,4 @@
+import { storeName } from "@/components/admin/store-tabs";
 import { db } from "@/server/db";
 import { formatEur } from "@/server/checkout/pricing";
 import { refundAction, retrySupplierAction } from "../../actions";
@@ -14,12 +15,13 @@ export default async function OrdersAdmin() {
       <div className="mt-4 overflow-x-auto">
         <table className="w-full text-sm bg-white border border-border rounded-xl">
           <thead className="text-left text-muted">
-            <tr><th className="p-3">Pedido</th><th className="p-3">Fecha</th><th className="p-3">Estado</th><th className="p-3">Total</th><th className="p-3">Proveedor</th><th className="p-3">Acciones</th></tr>
+            <tr><th className="p-3">Pedido</th><th className="p-3">Tienda</th><th className="p-3">Fecha</th><th className="p-3">Estado</th><th className="p-3">Total</th><th className="p-3">Proveedor</th><th className="p-3">Acciones</th></tr>
           </thead>
           <tbody className="divide-y divide-border">
             {orders.map((o) => (
               <tr key={o.id} className="align-top">
                 <td className="p-3">{o.number}<br /><span className="text-muted">{o.email}</span></td>
+                <td className="p-3">{storeName(o.storeKey)}</td>
                 <td className="p-3">{o.createdAt.toISOString().slice(0, 16).replace("T", " ")}</td>
                 <td className="p-3">{o.status}</td>
                 <td className="p-3">{formatEur(o.totalGrossCents)}</td>
@@ -44,7 +46,7 @@ export default async function OrdersAdmin() {
                 </td>
               </tr>
             ))}
-            {orders.length === 0 && <tr><td className="p-3 text-muted" colSpan={6}>Sin pedidos.</td></tr>}
+            {orders.length === 0 && <tr><td className="p-3 text-muted" colSpan={7}>Sin pedidos.</td></tr>}
           </tbody>
         </table>
       </div>

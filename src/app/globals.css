@@ -7,6 +7,7 @@
   --accent: #1f6f78;
   --accent-soft: #e3f0f0;
   --border: #e4e1da;
+  --accent-strong: var(--accent);
 }
 
 @theme inline {
@@ -16,6 +17,19 @@
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-border: var(--border);
+  --color-accent-strong: var(--accent-strong);
+  --color-ink-50: #f3f5f8;
+  --color-ink-100: #e8ecf1;
+  --color-ink-200: #d5dbe3;
+  --color-ink-300: #b3bcc8;
+  --color-ink-500: #6a7585;
+  --color-ink-700: #364152;
+  --color-ink-900: #0f1b2d;
+  --color-page: #e9eef5;
+  --color-navy-800: #12305e;
+  --color-navy-900: #0b1f3f;
+  --color-navy-950: #06142b;
+  --color-highlight: #ffc63d;
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
@@ -27,3 +41,10 @@ body {
 
 .prose-legal h2 { font-weight: 600; font-size: 1.125rem; margin-top: 1.5rem; }
 .prose-legal p, .prose-legal li { margin-top: 0.5rem; color: var(--muted); line-height: 1.6; }
+
+/* Shop layout (AsturTech) */
+.shop { font-family: var(--font-plex), var(--font-sans); font-feature-settings: "ss01"; }
+.shop .num { font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.shop .clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.shop .scrollbar-none { scrollbar-width: none; }
+.shop .scrollbar-none::-webkit-scrollbar { display: none; }

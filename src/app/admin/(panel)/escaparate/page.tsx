@@ -2,19 +2,25 @@ import { db } from "@/server/db";
 import { formatEur } from "@/server/checkout/pricing";
 import { parseBenefits, parseFaq } from "@/server/storefront/landing";
 import { activateLandingAction, saveLandingAction } from "../../actions";
+import { STORES } from "@/lib/stores";
+import { StoreTabs, pickAdminStore } from "@/components/admin/store-tabs";
 
 const input = "w-full rounded border border-border px-2 py-1.5 text-sm";
 
-export default async function StorefrontAdmin() {
+export default async function StorefrontAdmin({ searchParams }: { searchParams: Promise<{ store?: string }> }) {
+  const store = STORES[pickAdminStore((await searchParams).store, "novaly")];
+  const counts = Object.fromEntries((await db.landing.groupBy({ by: ["storeKey"], _count: true })).map((g) => [g.storeKey, g._count]));
   const landings = await db.landing.findMany({
+    where: { storeKey: store.key },
     include: { product: { include: { variants: { orderBy: { priceGrossCents: "asc" }, take: 1 } } } },
     orderBy: [{ active: "desc" }, { updatedAt: "desc" }],
   });
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-lg font-semibold">Escaparate: producto principal</h1>
-        <p className="mt-1 text-sm text-muted">La portada muestra la landing activa. Activar otra cambia el producto principal al instante (y se puede deshacer).</p>
+        <h1 className="text-lg font-semibold">Escaparate: producto principal de {store.name}</h1>
+        <p className="mt-1 text-sm text-muted">Cada tienda muestra su landing activa en portada ({store.url}). Activar otra cambia el producto principal de esa tienda al instante (y se puede deshacer).</p>
+        <div className="mt-3"><StoreTabs path="/admin/escaparate" current={store.key} counts={counts} /></div>
       </div>
       {landings.map((l) => (
         <section key={l.id} className={`rounded-xl border bg-white p-5 ${l.active ? "border-accent" : "border-border"}`}>
@@ -51,7 +57,7 @@ export default async function StorefrontAdmin() {
           </details>
         </section>
       ))}
-      {landings.length === 0 && <p className="text-sm text-muted">No hay landings. Ejecuta <code>pnpm db:seed</code>.</p>}
+      {landings.length === 0 && <p className="text-sm text-muted">No hay landings en esta tienda. Ejecuta <code>pnpm db:seed</code>.</p>}
     </div>
   );
 }
